@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use FlowRead\Addons\ReadingProgressBar\ReadingProgressBar;
 use FlowRead\Addons\ArticleReadTime\ArticleReadTime;
 use FlowRead\Addons\DynamicWordCounter\DynamicWordCounter;
+use FlowRead\Addons\VoiceNarrator\VoiceNarrator;
 
 class Addons {
     public function __construct() { 
@@ -26,8 +27,9 @@ class Addons {
 
         // Load Dynamic Word Counter Addon
         new DynamicWordCounter();
-        // echo "hello from addons";
-        // exit;
+
+        // Load VoiceFlow – AI Audio Narrator Addon
+        new VoiceNarrator();
 
     }
 
