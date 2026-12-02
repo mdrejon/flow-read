@@ -151,6 +151,7 @@ See the license file included with the plugin for full details.
 
 - Developed by Sydur Rahman
 - Built for WordPress community
+- Admin colour picker: [Coloris](https://github.com/mdbassit/Coloris) by Momo Bassit, MIT License (bundled in `assets/vendor/coloris`)
 - Following WordPress coding standards and best practices
 
 == SEO Keywords ==

@@ -80,6 +80,10 @@ class Frontend {
 	 * @return string HTML or empty string.
 	 */
 	public function render_shortcode( $atts = [] ): string {
+		if ( ! VoiceNarrator::is_enabled() ) {
+			return '';
+		}
+
 		$audio_url = get_post_meta( get_the_ID(), VoiceNarrator::META_URL, true );
 		if ( ! $audio_url ) {
 			return '';
@@ -109,7 +113,7 @@ class Frontend {
 	 * True when the current request is a singular post of an enabled post type.
 	 */
 	private function should_display(): bool {
-		if ( ! is_singular() ) {
+		if ( ! VoiceNarrator::is_enabled() || ! is_singular() ) {
 			return false;
 		}
 

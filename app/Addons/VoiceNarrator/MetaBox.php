@@ -20,7 +20,7 @@ class MetaBox {
 	 */
 	public function register(): void {
 		$post_types = (array) VoiceNarrator::get_option( 'post_types' );
-		if ( empty( $post_types ) ) {
+		if ( empty( $post_types ) || ! VoiceNarrator::is_enabled() ) {
 			return;
 		}
 
@@ -42,7 +42,7 @@ class MetaBox {
 	 * @param string $hook Current admin page hook.
 	 */
 	public function enqueue_assets( string $hook ): void {
-		if ( ! in_array( $hook, [ 'post.php', 'post-new.php' ], true ) ) {
+		if ( ! in_array( $hook, [ 'post.php', 'post-new.php' ], true ) || ! VoiceNarrator::is_enabled() ) {
 			return;
 		}
 

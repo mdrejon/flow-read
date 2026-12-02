@@ -64,3 +64,5 @@ plugins-research.rtf (MVP idea)
 | Docs version | Date | Change |
 |---|---|---|
 | v1.0 | 2026-12-01 | First complete set: PRD, audit, architecture, feature list, specs, free/pro workflows, competitor analysis. |
+| v1.1 | 2026-12-02 | Admin UI rebuilt (dashboard, per-feature pages with live preview, on/off switch per feature, AJAX save, help page). Option keys unchanged; `enabled` flag added inside each feature's option. Audit items fixed: B-01, B-07, B-13, B-16, B-17, B-19, B-20, B-21, and B-12 in part (assets load only when the feature is on). PRD D-3 updated. |
+| v1.1.1 | 2026-12-02 | Admin feedback round: Coloris colour picker (MIT, bundled) replaces the native browser picker; per-addon items removed from the WP admin menu (only Dashboard + Help; addon pages live at `?page=flowread-settings&tab={id}`); Help page rebuilt as "Help & Guides", with per-addon guides and shortcodes supplied by each addon (`guide`, `shortcodes` keys in `flowread_admin_features`). |

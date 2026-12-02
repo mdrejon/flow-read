@@ -56,6 +56,16 @@ class Block {
 	 * @return string  HTML markup.
 	 */
 	public function render( array $attributes, string $content = '', $block = null ): string {
+		$is_editor_preview = defined( 'REST_REQUEST' ) && REST_REQUEST;
+
+		if ( ! VoiceNarrator::is_enabled() ) {
+			return $is_editor_preview
+				? '<div class="flowread-vn-block-wrap"><div class="flowread-vn-player flowread-vn-no-audio"><p>'
+					. esc_html__( 'Voice Narrator is turned off in FlowRead settings.', 'flowread' )
+					. '</p></div></div>'
+				: '';
+		}
+
 		// Resolve post ID from block context (requires usesContext: ["postId"] in block.json)
 		$post_id = ( $block instanceof \WP_Block && ! empty( $block->context['postId'] ) )
 			? (int) $block->context['postId']
@@ -67,6 +77,10 @@ class Block {
 			: (string) get_post_meta( $post_id, VoiceNarrator::META_URL, true );
 
 		if ( ! $audio_url ) {
+			// Only editors (block preview) see the hint; visitors see nothing.
+			if ( ! $is_editor_preview ) {
+				return '';
+			}
 			return '<div class="flowread-vn-block-wrap">'
 				. '<div class="flowread-vn-player flowread-vn-no-audio">'
 				. '<p>' . esc_html__( 'No audio has been generated for this post yet.', 'flowread' ) . '</p>'

@@ -1,401 +1,525 @@
-<?php 
+<?php
+/**
+ * Article Read Time Addon
+ *
+ * Option `flowread_article_read_time` (unchanged structure, plus `enabled`):
+ *   enabled, post_types, words_per_minute, display_location, position,
+ *   before_text, after_text, font_size, margin, padding,
+ *   background_color, text_color
+ *
+ * @package FlowRead\Addons\ArticleReadTime
+ */
+
 namespace FlowRead\Addons\ArticleReadTime;
+
+use FlowRead\Admin\UI;
+use FlowRead\Addons\ReadingProgressBar\ReadingProgressBar;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
+/**
+ * ArticleReadTime class.
+ */
 class ArticleReadTime {
-    public function __construct() {
-        add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_assets' ] );  
-        add_filter( 'flowread_settings_tab_content', [ $this, 'render_article_read_time_settings_content' ], 11, 2 );
-        add_filter( 'flowread_settings_tabs_menus', [ $this, 'flowread_settings_tabs_menus' ], 11, 2 );
-        add_filter( 'the_content', [ $this, 'add_reading_time_to_content' ], 10 );
-    }
 
-    public function enqueue_assets() {
-        wp_enqueue_style( 'flowread-article-read-time', FLOWREAD_PLUGIN_URL . 'assets/app/css/article-read-time.css', [], FLOWREAD_VERSION );
-        wp_enqueue_script( 'flowread-article-read-time', FLOWREAD_PLUGIN_URL . 'assets/app/js/article-read-time.js', [ 'jquery' ], FLOWREAD_VERSION, true );
+	const OPTION_KEY = 'flowread_article_read_time';
 
-        if ( $this->should_display_reading_time() ) {
-            wp_add_inline_style( 'flowread-article-read-time', $this->get_custom_styles_css() );
-        }
-    }
- 
-    /**
-     * Calculate reading time for content
-     */
-    public function calculate_reading_time( $content ) {
-        $options = get_option( 'flowread_article_read_time', [] );
-        $words_per_minute = isset( $options['words_per_minute'] ) ? absint( $options['words_per_minute'] ) : 200;
-        
-        // Strip HTML tags and count words
-        $text = wp_strip_all_tags( $content );
-        $word_count = str_word_count( $text );
-        
-        // Calculate reading time in minutes
-        $reading_time = ceil( $word_count / $words_per_minute );
-        
-        return $reading_time;
-    }
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_assets' ] );
+		add_filter( 'the_content', [ $this, 'add_reading_time_to_content' ], 10 );
 
-    /**
-     * Check if reading time should be displayed
-     */
-    public function should_display_reading_time() {
-        $options = get_option( 'flowread_article_read_time', [] );
-        
-        // Check if post type is selected
-        $selected_post_types = isset( $options['post_types'] ) ? (array) $options['post_types'] : [];
-        $current_post_type = get_post_type();
-        
-        if ( empty( $selected_post_types ) || ! in_array( $current_post_type, $selected_post_types, true ) ) {
-            return false;
-        }
-        
-        // Check display location
-        $selected_locations = isset( $options['display_location'] ) ? (array) $options['display_location'] : [];
-        
-        if ( empty( $selected_locations ) ) {
-            return false;
-        }
-        
-        // Check if current page matches display location
-        if ( is_singular() && in_array( 'single_post', $selected_locations, true ) ) {
-            return true;
-        }
-        
-        if ( ( is_home() || is_front_page() ) && in_array( 'home_page', $selected_locations, true ) ) {
-            return true;
-        }
-        
-        if ( is_archive() && in_array( 'archive_page', $selected_locations, true ) ) {
-            return true;
-        }
-        
-        return false;
-    }
+		add_filter( 'flowread_admin_features', [ $this, 'register_feature' ], 11 );
+	}
 
-    /**
-     * Render reading time HTML
-     */
-    public function render_reading_time( $reading_time ) {
-        $options = get_option( 'flowread_article_read_time', [] );
-        
-        $before_text = isset( $options['before_text'] ) ? $options['before_text'] : __( 'Estimated reading time: ', 'flowread' );
-        $after_text = isset( $options['after_text'] ) ? $options['after_text'] : __( ' minute read', 'flowread' );
-        
-        $reading_time_text = $reading_time > 1 ? $reading_time . $after_text : $reading_time . $after_text;
-        
-        $html = '<div class="flowread-article-read-time">';
-        $html .= '<span class="flowread-read-time-text">';
-        $html .= esc_html( $before_text );
-        $html .= ' <strong>' . esc_html( $reading_time ) . '</strong> ';
-        $html .= esc_html( $after_text );
-        $html .= '</span>';
-        $html .= '</div>';
-        
-        return $html;
-    }
+	// ---------------------------------------------------------------------
+	// Options
+	// ---------------------------------------------------------------------
 
-    /**
-     * Add reading time to content
-     */
-    public function add_reading_time_to_content( $content ) {
-        if ( ! $this->should_display_reading_time() ) {
-            return $content;
-        }
-        
-        $options = get_option( 'flowread_article_read_time', [] );
-        $position = isset( $options['position'] ) ? $options['position'] : 'before_content';
-        
-        $reading_time = $this->calculate_reading_time( $content );
-        $reading_time_html = $this->render_reading_time( $reading_time );
-        
-        if ( 'after_content' === $position ) {
-            return $content . $reading_time_html;
-        } else {
-            return $reading_time_html . $content;
-        }
-    }
+	/**
+	 * Default values for a fresh install.
+	 *
+	 * @return array
+	 */
+	public static function defaults() {
+		return [
+			'enabled'          => 0,
+			'post_types'       => [ 'post' ],
+			'words_per_minute' => 200,
+			'display_location' => [ 'single_post' ],
+			'position'         => 'before_content',
+			'before_text'      => __( 'Estimated reading time: ', 'flowread' ),
+			'after_text'       => __( ' minute read', 'flowread' ),
+			'font_size'        => 14,
+			'margin'           => 10,
+			'padding'          => 10,
+			'background_color' => '#f5f5f5',
+			'text_color'       => '#333333',
+		];
+	}
 
-    /**
-     * Build addon custom CSS based on saved settings.
-     */
-    public function get_custom_styles_css() {
-        $options = get_option( 'flowread_article_read_time', [] );
-        
-        $font_size = isset( $options['font_size'] ) ? absint( $options['font_size'] ) : 14;
-        $margin = isset( $options['margin'] ) ? absint( $options['margin'] ) : 10;
-        $padding = isset( $options['padding'] ) ? absint( $options['padding'] ) : 10;
-        $background_color = isset( $options['background_color'] ) ? sanitize_hex_color( $options['background_color'] ) : '#f5f5f5';
-        $text_color = isset( $options['text_color'] ) ? sanitize_hex_color( $options['text_color'] ) : '#333333';
+	/**
+	 * Saved options (or defaults on a fresh install).
+	 *
+	 * Saved arrays are not merged with list defaults, so an empty selection
+	 * stays empty.
+	 *
+	 * @return array
+	 */
+	public static function get_options() {
+		$saved = get_option( self::OPTION_KEY, null );
 
-        if ( empty( $background_color ) ) {
-            $background_color = '#f5f5f5';
-        }
+		if ( ! is_array( $saved ) ) {
+			return self::defaults();
+		}
 
-        if ( empty( $text_color ) ) {
-            $text_color = '#333333';
-        }
+		$defaults = self::defaults();
+		foreach ( [ 'post_types', 'display_location' ] as $list ) {
+			$defaults[ $list ] = [];
+		}
 
-        $css = ".flowread-article-read-time .flowread-read-time-text {\n";
-        $css .= "font-size: {$font_size}px;\n";
-        $css .= "margin: {$margin}px auto;\n";
-        $css .= "padding: {$padding}px;\n";
-        $css .= "background-color: {$background_color};\n";
-        $css .= "color: {$text_color};\n";
-        $css .= "border-radius: 4px;\n";
-        $css .= "display: inline-block;\n";
-        $css .= "}\n";
-        $css .= ".flowread-read-time-text {\n";
-        $css .= "display: inline-block;\n";
-        $css .= "}\n";
-        $css .= ".flowread-read-time-text strong {\n";
-        $css .= "font-weight: 600;\n";
-        $css .= "color: {$text_color};\n";
-        $css .= "}\n";
+		return array_merge( $defaults, $saved );
+	}
 
-        return $css;
-    }
+	/**
+	 * Whether the feature is switched on.
+	 *
+	 * Before 1.1.0 there was no switch: read time was on when post types and
+	 * locations were both selected.
+	 *
+	 * @return bool
+	 */
+	public static function is_enabled() {
+		$saved = get_option( self::OPTION_KEY, null );
 
- 
+		if ( ! is_array( $saved ) ) {
+			return false;
+		}
+		if ( isset( $saved['enabled'] ) ) {
+			return (bool) $saved['enabled'];
+		}
+		return ! empty( $saved['post_types'] ) && ! empty( $saved['display_location'] );
+	}
 
-    public function render_article_read_time_settings_content( $content, $tab ) {
-        if ( 'article_read_time' !== $tab ) {
-            return $content;
-        }
+	/**
+	 * Switch the feature on or off.
+	 *
+	 * @param bool $enabled State.
+	 */
+	public static function set_enabled( $enabled ) {
+		$saved = get_option( self::OPTION_KEY, null );
+		$opts  = is_array( $saved ) ? $saved : self::defaults();
 
-             
-        // Handle form submission
-        if ( isset( $_POST['flowread_article_read_time_nonce_field'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['flowread_article_read_time_nonce_field'] ) ), 'flowread_article_read_time_nonce' ) ) {
-            if ( isset( $_POST['flowread_article_read_time'] ) ) {
-                $settings = [];
-                
-                // Sanitize post_types
-                if ( isset( $_POST['flowread_article_read_time']['post_types'] ) ) {
-                    $settings['post_types'] = array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['flowread_article_read_time']['post_types'] ) );
-                }
-                
-                // Sanitize words_per_minute
-                if ( isset( $_POST['flowread_article_read_time']['words_per_minute'] ) ) {
-                    $settings['words_per_minute'] = absint( $_POST['flowread_article_read_time']['words_per_minute'] );
-                }
-                
-                // Sanitize display_location
-                if ( isset( $_POST['flowread_article_read_time']['display_location'] ) ) {
-                    $settings['display_location'] = array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['flowread_article_read_time']['display_location'] ) );
-                }
-                
-                // Sanitize position
-                if ( isset( $_POST['flowread_article_read_time']['position'] ) ) {
-                    $settings['position'] = sanitize_text_field( wp_unslash( $_POST['flowread_article_read_time']['position'] ) );
-                }
-                
-                // Sanitize before_text
-                if ( isset( $_POST['flowread_article_read_time']['before_text'] ) ) {
-                    $settings['before_text'] = sanitize_text_field( wp_unslash( $_POST['flowread_article_read_time']['before_text'] ) );
-                }
-                
-                // Sanitize after_text
-                if ( isset( $_POST['flowread_article_read_time']['after_text'] ) ) {
-                    $settings['after_text'] = sanitize_text_field( wp_unslash( $_POST['flowread_article_read_time']['after_text'] ) );
-                }
-                
-                // Sanitize font_size
-                if ( isset( $_POST['flowread_article_read_time']['font_size'] ) ) {
-                    $settings['font_size'] = absint( $_POST['flowread_article_read_time']['font_size'] );
-                }
-                
-                // Sanitize margin
-                if ( isset( $_POST['flowread_article_read_time']['margin'] ) ) {
-                    $settings['margin'] = absint( $_POST['flowread_article_read_time']['margin'] );
-                }
-                
-                // Sanitize padding
-                if ( isset( $_POST['flowread_article_read_time']['padding'] ) ) {
-                    $settings['padding'] = absint( $_POST['flowread_article_read_time']['padding'] );
-                }
-                
-                // Sanitize background_color
-                if ( isset( $_POST['flowread_article_read_time']['background_color'] ) ) {
-                    $settings['background_color'] = sanitize_hex_color( wp_unslash( $_POST['flowread_article_read_time']['background_color'] ) );
-                }
-                
-                // Sanitize text_color
-                if ( isset( $_POST['flowread_article_read_time']['text_color'] ) ) {
-                    $settings['text_color'] = sanitize_hex_color( wp_unslash( $_POST['flowread_article_read_time']['text_color'] ) );
-                }
-                update_option( 'flowread_article_read_time', $settings );
-                
-                echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully!', 'flowread' ) . '</p></div>';
-            }
-        }
+		$opts['enabled'] = $enabled ? 1 : 0;
+		update_option( self::OPTION_KEY, $opts );
+	}
 
+	/**
+	 * Words per minute, never below 1.
+	 *
+	 * @return int
+	 */
+	private static function words_per_minute() {
+		$options = self::get_options();
+		$wpm     = absint( $options['words_per_minute'] );
+		return $wpm > 0 ? $wpm : 200;
+	}
 
-        // Get saved options
-        $options = get_option( 'flowread_article_read_time', [] );
-        
-        // Define available choices
-        $display_locations = [
-            'single_post' => __( 'Single Post', 'flowread' ),
-            'home_page' => __( 'Home Page / Blog Page', 'flowread' ),
-            'archive_page' => __( 'Archive Page', 'flowread' ),
-        ];
+	// ---------------------------------------------------------------------
+	// Frontend
+	// ---------------------------------------------------------------------
 
-        $positions = [
-            'before_content' => __( 'Before Content', 'flowread' ),
-            'after_content' => __( 'After Content', 'flowread' ),
-        ];
+	/**
+	 * Enqueue the inline style only where the read time is shown.
+	 */
+	public function enqueue_assets() {
+		if ( ! $this->should_display_reading_time() ) {
+			return;
+		}
 
-        $post_types = get_post_types( [ 'public' => true ], 'objects' ); 
+		wp_register_style( 'flowread-article-read-time', false, [], FLOWREAD_VERSION );
+		wp_enqueue_style( 'flowread-article-read-time' );
+		wp_add_inline_style( 'flowread-article-read-time', $this->get_custom_styles_css() );
+	}
 
-        ?>
-        <div class="flow-read-settings-wrap flowread-article-read-time-settings">
-            <div class="flow-read-heading">
-                <h2><?php esc_html_e( 'Article Read Time Settings', 'flowread' ); ?></h2>
-                <p><?php esc_html_e( 'Configure the article read time display on your site.', 'flowread' ); ?></p>
- 
-            </div>
-            <form method="post" action="">
-                <?php wp_nonce_field( 'flowread_article_read_time_nonce', 'flowread_article_read_time_nonce_field' ); ?>
-                
-                <!-- Post Types -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width: 100%;">
-                        <label><?php esc_html_e( 'Apply to Post Types', 'flowread' ); ?></label>
-                        <div class="checkbox-group">
-                            <?php
-                            $selected_post_types = isset( $options['post_types'] ) ? (array) $options['post_types'] : [];
-                            foreach ( $post_types as $post_type ) :
-                                if ( 'attachment' === $post_type->name ) {
-                                    continue;
-                                }
-                                ?>
-                                <label>
-                                    <input type="checkbox" name="flowread_article_read_time[post_types][]" value="<?php echo esc_attr( $post_type->name ); ?>" <?php checked( in_array( $post_type->name, $selected_post_types, true ) ); ?> />
-                                    <?php echo esc_html( $post_type->label ); ?>
-                                </label>
-                                <br />
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
+	/**
+	 * Calculate reading time for content.
+	 *
+	 * @param string $content Post content.
+	 * @return int Minutes.
+	 */
+	public function calculate_reading_time( $content ) {
+		$text       = wp_strip_all_tags( $content );
+		$word_count = str_word_count( $text );
 
-                <!-- Words Per Minute -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width: calc(33% - 16px);">
-                        <label for="flowread_words_per_minute">
-                            <?php esc_html_e( 'Words Per Minute', 'flowread' ); ?>
-                        </label>
-                        <input type="number" id="flowread_words_per_minute" name="flowread_article_read_time[words_per_minute]" min="1" value="<?php echo isset( $options['words_per_minute'] ) ? esc_attr( $options['words_per_minute'] ) : '200'; ?>" />
-                    </div>
+		return (int) ceil( $word_count / self::words_per_minute() );
+	}
 
-                    <!-- Position -->
-                    <div class="setting-group-field" style="width: calc(33% - 16px);">
-                        <label for="flowread_position">
-                            <?php esc_html_e( 'Article Read Time Position', 'flowread' ); ?>
-                        </label>
-                        <select id="flowread_position" name="flowread_article_read_time[position]">
-                            <option value=""><?php esc_html_e( '-- Select Position --', 'flowread' ); ?></option>
-                            <?php foreach ( $positions as $value => $label ) : ?>
-                                <option value="<?php echo esc_attr( $value ); ?>" <?php selected( isset( $options['position'] ) ? $options['position'] : '', $value ); ?>>
-                                    <?php echo esc_html( $label ); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
+	/**
+	 * Check if reading time should be displayed.
+	 *
+	 * @return bool
+	 */
+	public function should_display_reading_time() {
+		if ( is_admin() || ! self::is_enabled() ) {
+			return false;
+		}
 
-                    <!-- Font Size -->
-                    <div class="setting-group-field" style="width: calc(33% - 16px);">
-                        <label for="flowread_font_size">
-                            <?php esc_html_e( 'Font Size (px)', 'flowread' ); ?>
-                        </label>
-                        <input type="number" id="flowread_font_size" name="flowread_article_read_time[font_size]" min="8" value="<?php echo isset( $options['font_size'] ) ? esc_attr( $options['font_size'] ) : '14'; ?>" />
-                    </div>
-                </div>
+		$options = self::get_options();
 
-                <!-- Before and After Text -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width: calc(50% - 8px);">
-                        <label for="flowread_before_text">
-                            <?php esc_html_e( 'Before Text', 'flowread' ); ?>
-                        </label>
-                        <input type="text" id="flowread_before_text" name="flowread_article_read_time[before_text]" value="<?php echo isset( $options['before_text'] ) ? esc_attr( $options['before_text'] ) : 'Estimated reading time: '; ?>" />
-                    </div>
+		$selected_post_types = (array) $options['post_types'];
+		if ( empty( $selected_post_types ) || ! in_array( get_post_type(), $selected_post_types, true ) ) {
+			return false;
+		}
 
-                    <div class="setting-group-field" style="width: calc(50% - 8px);">
-                        <label for="flowread_after_text">
-                            <?php esc_html_e( 'After Text', 'flowread' ); ?>
-                        </label>
-                        <input type="text" id="flowread_after_text" name="flowread_article_read_time[after_text]" value="<?php echo isset( $options['after_text'] ) ? esc_attr( $options['after_text'] ) : ' minute read'; ?>" />
-                    </div>
-                </div>
+		$selected_locations = (array) $options['display_location'];
+		if ( empty( $selected_locations ) ) {
+			return false;
+		}
 
-                <!-- Display Location -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width: 100%;">
-                        <label><?php esc_html_e( 'Show Estimated Read Time On', 'flowread' ); ?></label>
-                        <div class="checkbox-group">
-                            <?php
-                            $selected_locations = isset( $options['display_location'] ) ? (array) $options['display_location'] : [];
-                            foreach ( $display_locations as $value => $label ) :
-                                ?>
-                                <label>
-                                    <input type="checkbox" name="flowread_article_read_time[display_location][]" value="<?php echo esc_attr( $value ); ?>" <?php checked( in_array( $value, $selected_locations, true ) ); ?> />
-                                    <?php echo esc_html( $label ); ?>
-                                </label>
-                                <br />
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
+		if ( is_singular() && in_array( 'single_post', $selected_locations, true ) ) {
+			return true;
+		}
 
-                <!-- Margin and Padding -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width: calc(50% - 8px);">
-                        <label for="flowread_margin">
-                            <?php esc_html_e( 'Margin (px)', 'flowread' ); ?>
-                        </label>
-                        <input type="number" id="flowread_margin" name="flowread_article_read_time[margin]" min="0" value="<?php echo isset( $options['margin'] ) ? esc_attr( $options['margin'] ) : '10'; ?>" />
-                    </div>
+		if ( ( is_home() || is_front_page() ) && in_array( 'home_page', $selected_locations, true ) ) {
+			return true;
+		}
 
-                    <div class="setting-group-field" style="width: calc(50% - 8px);">
-                        <label for="flowread_padding">
-                            <?php esc_html_e( 'Padding (px)', 'flowread' ); ?>
-                        </label>
-                        <input type="number" id="flowread_padding" name="flowread_article_read_time[padding]" min="0" value="<?php echo isset( $options['padding'] ) ? esc_attr( $options['padding'] ) : '10'; ?>" />
-                    </div>
-                </div>
+		if ( is_archive() && in_array( 'archive_page', $selected_locations, true ) ) {
+			return true;
+		}
 
-                <!-- Colors -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width: calc(50% - 8px);">
-                        <label for="flowread_background_color">
-                            <?php esc_html_e( 'Background Color', 'flowread' ); ?>
-                        </label>
-                        <input type="text" class="flowread-color-field" id="flowread_background_color" name="flowread_article_read_time[background_color]" data-default-color="#f5f5f5" value="<?php echo isset( $options['background_color'] ) ? esc_attr( $options['background_color'] ) : '#f5f5f5'; ?>" />
-                    </div>
+		return false;
+	}
 
-                    <div class="setting-group-field" style="width: calc(50% - 8px);">
-                        <label for="flowread_text_color">
-                            <?php esc_html_e( 'Text Color', 'flowread' ); ?>
-                        </label>
-                        <input type="text" class="flowread-color-field" id="flowread_text_color" name="flowread_article_read_time[text_color]" data-default-color="#333333" value="<?php echo isset( $options['text_color'] ) ? esc_attr( $options['text_color'] ) : '#333333'; ?>" />
-                    </div>
-                </div>
+	/**
+	 * Render reading time HTML.
+	 *
+	 * @param int $reading_time Minutes.
+	 * @return string
+	 */
+	public function render_reading_time( $reading_time ) {
+		$options = self::get_options();
 
-                <?php submit_button( __( 'Save Settings', 'flowread' ) ); ?>
-            </form>
-        </div>
-        <?php
-   
-        return $content;
-    }
+		$html  = '<div class="flowread-article-read-time">';
+		$html .= '<span class="flowread-read-time-text">';
+		$html .= esc_html( $options['before_text'] );
+		$html .= ' <strong>' . esc_html( $reading_time ) . '</strong> ';
+		$html .= esc_html( $options['after_text'] );
+		$html .= '</span>';
+		$html .= '</div>';
 
-    public function flowread_settings_tabs_menus( $tabs ) {
-        $tabs['article_read_time'] = __( 'Article Read Time', 'flowread' );
-        return $tabs;
-    }
+		return $html;
+	}
+
+	/**
+	 * Add reading time to content.
+	 *
+	 * @param string $content Post content.
+	 * @return string
+	 */
+	public function add_reading_time_to_content( $content ) {
+		if ( ! $this->should_display_reading_time() ) {
+			return $content;
+		}
+
+		$options           = self::get_options();
+		$reading_time_html = $this->render_reading_time( $this->calculate_reading_time( $content ) );
+
+		return 'after_content' === $options['position']
+			? $content . $reading_time_html
+			: $reading_time_html . $content;
+	}
+
+	/**
+	 * Build addon custom CSS based on saved settings.
+	 *
+	 * @return string
+	 */
+	public function get_custom_styles_css() {
+		$options = self::get_options();
+
+		$font_size        = absint( $options['font_size'] ) ? absint( $options['font_size'] ) : 14;
+		$margin           = absint( $options['margin'] );
+		$padding          = absint( $options['padding'] );
+		$background_color = sanitize_hex_color( $options['background_color'] ) ? $options['background_color'] : '#f5f5f5';
+		$text_color       = sanitize_hex_color( $options['text_color'] ) ? $options['text_color'] : '#333333';
+
+		$css  = ".flowread-article-read-time .flowread-read-time-text {\n";
+		$css .= "font-size: {$font_size}px;\n";
+		$css .= "margin: {$margin}px auto;\n";
+		$css .= "padding: {$padding}px;\n";
+		$css .= "background-color: {$background_color};\n";
+		$css .= "color: {$text_color};\n";
+		$css .= "border-radius: 4px;\n";
+		$css .= "display: inline-block;\n";
+		$css .= "}\n";
+		$css .= ".flowread-read-time-text strong {\n";
+		$css .= "font-weight: 600;\n";
+		$css .= "color: {$text_color};\n";
+		$css .= "}\n";
+
+		return $css;
+	}
+
+	// ---------------------------------------------------------------------
+	// Admin
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Location choices.
+	 *
+	 * @return array
+	 */
+	private static function locations() {
+		return [
+			'single_post'  => __( 'Single post', 'flowread' ),
+			'home_page'    => __( 'Home / blog page', 'flowread' ),
+			'archive_page' => __( 'Archive pages', 'flowread' ),
+		];
+	}
+
+	/**
+	 * Register this feature with the admin app.
+	 *
+	 * @param array $features Features.
+	 * @return array
+	 */
+	public function register_feature( $features ) {
+		$options     = self::get_options();
+		$needs_setup = empty( $options['post_types'] ) || empty( $options['display_location'] );
+
+		$features['article_read_time'] = [
+			'title'       => __( 'Article Read Time', 'flowread' ),
+			'menu_title'  => __( 'Read Time', 'flowread' ),
+			'description' => __( 'Shows an estimated reading time so visitors know what to expect before they start.', 'flowread' ),
+			'icon'        => 'clock',
+			'order'       => 20,
+			'enabled'     => self::is_enabled(),
+			'needs_setup' => $needs_setup,
+			'status'      => $needs_setup
+				? __( 'Choose post types & pages', 'flowread' )
+				: ReadingProgressBar::post_type_summary( $options['post_types'] ),
+			'guide'       => [
+				__( 'Switch <strong>Article Read Time</strong> on from the Dashboard.', 'flowread' ),
+				__( 'Choose the <strong>post types</strong> and where to <strong>show</strong> it (single posts, the blog page, archives). Both need at least one selection.', 'flowread' ),
+				__( 'Set your <strong>reading speed</strong> (200–250 words per minute suits most readers) and the text around the number.', 'flowread' ),
+				__( 'Style the badge, save, and open a post. The estimate appears before or after the content.', 'flowread' ),
+			],
+			'render'      => [ $this, 'render_settings' ],
+			'preview'     => [ $this, 'render_preview' ],
+			'save'        => [ $this, 'save_settings' ],
+			'set_enabled' => [ __CLASS__, 'set_enabled' ],
+		];
+
+		return $features;
+	}
+
+	/**
+	 * Settings cards.
+	 */
+	public function render_settings() {
+		$o    = self::get_options();
+		$name = self::OPTION_KEY;
+
+		UI::card_open( __( 'Where it appears', 'flowread' ), __( 'Pick the content and page types that show the reading time.', 'flowread' ), 'layout' );
+
+		UI::field(
+			[
+				'type'       => 'post_types',
+				'layout'     => 'stacked',
+				'name'       => $name . '[post_types]',
+				'label'      => __( 'Post types', 'flowread' ),
+				'value'      => (array) $o['post_types'],
+				'empty_hint' => __( 'Select at least one post type.', 'flowread' ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'       => 'chips',
+				'layout'     => 'stacked',
+				'name'       => $name . '[display_location]',
+				'label'      => __( 'Show on', 'flowread' ),
+				'value'      => (array) $o['display_location'],
+				'options'    => self::locations(),
+				'empty_hint' => __( 'Select at least one page type.', 'flowread' ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'    => 'segmented',
+				'name'    => $name . '[position]',
+				'label'   => __( 'Position', 'flowread' ),
+				'help'    => __( 'Relative to the post content.', 'flowread' ),
+				'value'   => in_array( $o['position'], [ 'before_content', 'after_content' ], true ) ? $o['position'] : 'before_content',
+				'options' => [
+					'before_content' => __( 'Before content', 'flowread' ),
+					'after_content'  => __( 'After content', 'flowread' ),
+				],
+			]
+		);
+
+		UI::card_close();
+
+		UI::card_open( __( 'Calculation & text', 'flowread' ), __( 'How the time is worked out and how it reads.', 'flowread' ), 'type' );
+
+		UI::field(
+			[
+				'type'  => 'number',
+				'name'  => $name . '[words_per_minute]',
+				'label' => __( 'Reading speed', 'flowread' ),
+				'help'  => __( 'Average adults read 200–250 words per minute.', 'flowread' ),
+				'value' => self::words_per_minute(),
+				'min'   => 1,
+				'max'   => 2000,
+				'unit'  => __( 'words / min', 'flowread' ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'        => 'text',
+				'name'        => $name . '[before_text]',
+				'label'       => __( 'Text before the number', 'flowread' ),
+				'value'       => $o['before_text'],
+				'placeholder' => __( 'Estimated reading time: ', 'flowread' ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'        => 'text',
+				'name'        => $name . '[after_text]',
+				'label'       => __( 'Text after the number', 'flowread' ),
+				'value'       => $o['after_text'],
+				'placeholder' => __( ' minute read', 'flowread' ),
+			]
+		);
+
+		UI::card_close();
+
+		UI::card_open( __( 'Appearance', 'flowread' ), __( 'Style the reading-time badge.', 'flowread' ), 'palette' );
+
+		UI::field(
+			[
+				'type'  => 'range',
+				'name'  => $name . '[font_size]',
+				'label' => __( 'Font size', 'flowread' ),
+				'value' => absint( $o['font_size'] ),
+				'min'   => 8,
+				'max'   => max( 32, absint( $o['font_size'] ) ),
+				'unit'  => 'px',
+			]
+		);
+
+		UI::field(
+			[
+				'type'  => 'range',
+				'name'  => $name . '[padding]',
+				'label' => __( 'Inner spacing', 'flowread' ),
+				'value' => absint( $o['padding'] ),
+				'min'   => 0,
+				'max'   => max( 40, absint( $o['padding'] ) ),
+				'unit'  => 'px',
+			]
+		);
+
+		UI::field(
+			[
+				'type'  => 'range',
+				'name'  => $name . '[margin]',
+				'label' => __( 'Outer spacing', 'flowread' ),
+				'value' => absint( $o['margin'] ),
+				'min'   => 0,
+				'max'   => max( 60, absint( $o['margin'] ) ),
+				'unit'  => 'px',
+			]
+		);
+
+		UI::field(
+			[
+				'type'    => 'color',
+				'name'    => $name . '[background_color]',
+				'label'   => __( 'Background', 'flowread' ),
+				'value'   => $o['background_color'],
+				'default' => '#f5f5f5',
+			]
+		);
+
+		UI::field(
+			[
+				'type'    => 'color',
+				'name'    => $name . '[text_color]',
+				'label'   => __( 'Text color', 'flowread' ),
+				'value'   => $o['text_color'],
+				'default' => '#333333',
+			]
+		);
+
+		UI::card_close();
+	}
+
+	/**
+	 * Live preview panel.
+	 */
+	public function render_preview() {
+		UI::preview_open( __( 'Single post', 'flowread' ) );
+		?>
+		<div class="fr-mock-browser" data-fr-preview="article_read_time" data-words="1200">
+			<div class="fr-mock-browser__chrome"><span></span><span></span><span></span><em></em></div>
+			<div class="fr-mock-browser__page">
+				<div class="fr-mock-article">
+					<span class="fr-mock-title"></span>
+					<span class="fr-mock-meta"></span>
+					<div class="fr-rt-slot" data-rt-before>
+						<span class="fr-rt-preview"><span data-rt-before-text></span> <strong data-rt-time></strong> <span data-rt-after-text></span></span>
+					</div>
+					<?php UI::mock_lines( 7 ); ?>
+					<div class="fr-rt-slot" data-rt-after></div>
+				</div>
+			</div>
+		</div>
+		<?php
+		UI::preview_close( __( 'Example based on a 1,200-word article.', 'flowread' ) );
+	}
+
+	/**
+	 * Save settings from the request.
+	 *
+	 * @param array $request Unslashed $_POST.
+	 */
+	public function save_settings( $request ) {
+		$in = isset( $request[ self::OPTION_KEY ] ) && is_array( $request[ self::OPTION_KEY ] ) ? $request[ self::OPTION_KEY ] : [];
+
+		$public_types = array_keys( get_post_types( [ 'public' => true ] ) );
+		$wpm          = isset( $in['words_per_minute'] ) ? absint( $in['words_per_minute'] ) : 200;
+
+		$settings = [
+			'enabled'          => self::is_enabled() ? 1 : 0,
+			'post_types'       => isset( $in['post_types'] )
+				? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['post_types'] ), $public_types ) )
+				: [],
+			'words_per_minute' => $wpm > 0 ? $wpm : 200,
+			'display_location' => isset( $in['display_location'] )
+				? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['display_location'] ), array_keys( self::locations() ) ) )
+				: [],
+			'position'         => isset( $in['position'] ) && 'after_content' === $in['position'] ? 'after_content' : 'before_content',
+			'before_text'      => isset( $in['before_text'] ) ? sanitize_text_field( $in['before_text'] ) : '',
+			'after_text'       => isset( $in['after_text'] ) ? sanitize_text_field( $in['after_text'] ) : '',
+			'font_size'        => isset( $in['font_size'] ) ? max( 8, absint( $in['font_size'] ) ) : 14,
+			'margin'           => isset( $in['margin'] ) ? absint( $in['margin'] ) : 10,
+			'padding'          => isset( $in['padding'] ) ? absint( $in['padding'] ) : 10,
+			'background_color' => isset( $in['background_color'] ) ? (string) sanitize_hex_color( $in['background_color'] ) : '',
+			'text_color'       => isset( $in['text_color'] ) ? (string) sanitize_hex_color( $in['text_color'] ) : '',
+		];
+
+		update_option( self::OPTION_KEY, $settings );
+	}
 }
-

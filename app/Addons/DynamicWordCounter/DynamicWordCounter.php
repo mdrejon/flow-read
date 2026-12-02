@@ -2,710 +2,680 @@
 /**
  * Dynamic Word Counter Addon
  *
+ * Backend and frontend settings are stored separately (unchanged structure):
+ *   flowread_dwc_backend  — admin editor (Gutenberg + Classic) + `enabled`
+ *   flowread_dwc_frontend — frontend textarea selectors
+ *
  * @package FlowRead\Addons\DynamicWordCounter
- * @since   1.1.0
+ * @since   1.0.3
  */
 
 namespace FlowRead\Addons\DynamicWordCounter;
 
+use FlowRead\Admin\UI;
+use FlowRead\Addons\ReadingProgressBar\ReadingProgressBar;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
 /**
  * DynamicWordCounter class.
- *
- * Backend and frontend settings are stored separately:
- *   flowread_dwc_backend  — admin editor (Gutenberg + Classic)
- *   flowread_dwc_frontend — frontend textarea selectors
  */
 class DynamicWordCounter {
 
-    const BACKEND_OPTION_KEY  = 'flowread_dwc_backend';
-    const FRONTEND_OPTION_KEY = 'flowread_dwc_frontend';
-
-    /**
-     * Constructor.
-     */
-    public function __construct() {
-        add_action( 'admin_enqueue_scripts',          [ $this, 'enqueue_admin_assets' ] );
-        add_action( 'wp_enqueue_scripts',             [ $this, 'enqueue_frontend_assets' ] );
-        add_filter( 'flowread_settings_tabs_menus',   [ $this, 'register_settings_tab' ], 12 );
-        add_filter( 'flowread_settings_tab_content',  [ $this, 'render_settings_content' ], 12, 2 );
-
-        $this->register_word_count_columns();
-    }
-
-    // -------------------------------------------------------------------------
-    // Helpers
-    // -------------------------------------------------------------------------
-
-    /**
-     * Return saved backend (admin editor) options.
-     *
-     * @return array
-     */
-    private function get_backend_options() {
-        return (array) get_option( self::BACKEND_OPTION_KEY, [] );
-    }
-
-    /**
-     * Return saved frontend options.
-     *
-     * @return array
-     */
-    private function get_frontend_options() {
-        return (array) get_option( self::FRONTEND_OPTION_KEY, [] );
-    }
-
-    /**
-     * Return selected post types from backend options.
-     *
-     * @return array
-     */
-    private function get_selected_post_types() {
-        $opts = $this->get_backend_options();
-        return isset( $opts['post_types'] ) ? (array) $opts['post_types'] : [];
-    }
-
-    /**
-     * Build the inline CSS string from a given options array.
-     *
-     * @param  array $opts Options array (backend or frontend).
-     * @return string
-     */
-    public function get_custom_css( $opts ) {
-        $bg_color       = ! empty( $opts['bg_color'] )         ? sanitize_hex_color( $opts['bg_color'] )         : '#ffffff';
-        $text_color     = ! empty( $opts['text_color'] )        ? sanitize_hex_color( $opts['text_color'] )        : '#333333';
-        $progress_color = ! empty( $opts['progress_color'] )    ? sanitize_hex_color( $opts['progress_color'] )    : '#007cba';
-        $progress_bg    = ! empty( $opts['progress_bg_color'] ) ? sanitize_hex_color( $opts['progress_bg_color'] ) : '#e0e0e0';
-        $font_size      = ! empty( $opts['font_size'] )         ? absint( $opts['font_size'] )                     : 13;
-
-        $bg_color       = $bg_color       ?: '#ffffff';
-        $text_color     = $text_color     ?: '#333333';
-        $progress_color = $progress_color ?: '#007cba';
-        $progress_bg    = $progress_bg    ?: '#e0e0e0';
-        $font_size      = $font_size      ?: 13;
-
-        $css  = ".flowread-dwc-wrap { background-color: {$bg_color}; color: {$text_color}; font-size: {$font_size}px; }\n";
-        $css .= ".flowread-dwc-progress-bar-inner { background-color: {$progress_color}; }\n";
-        $css .= ".flowread-dwc-progress-bar-track { background-color: {$progress_bg}; }\n";
-
-        return $css;
-    }
-
-    /**
-     * Build the wp_localize_script config array for the given context.
-     *
-     * @param  string $context 'admin' or 'frontend'.
-     * @return array
-     */
-    private function build_script_config( $context = 'admin' ) {
-        $opts = 'admin' === $context ? $this->get_backend_options() : $this->get_frontend_options();
-
-        return [
-            'context'           => $context,
-            'minWords'          => isset( $opts['min_words'] )         ? absint( $opts['min_words'] )             : 0,
-            'maxWords'          => isset( $opts['max_words'] )         ? absint( $opts['max_words'] )             : 0,
-            'displayMode'       => isset( $opts['display_mode'] )      ? $opts['display_mode']                    : 'inline',
-            'floatingPos'       => isset( $opts['floating_position'] ) ? $opts['floating_position']               : 'bottom-right',
-            'showProgressBar'   => ! empty( $opts['show_progress_bar'] ),
-            'excludeHtml'       => ! empty( $opts['exclude_html'] ),
-            'excludeShortcodes' => ! empty( $opts['exclude_shortcodes'] ),
-            'excludeNumbers'    => ! empty( $opts['exclude_numbers'] ),
-            'selectors'         => 'frontend' === $context && isset( $opts['selectors'] ) ? $opts['selectors'] : '',
-            'i18n'              => [
-                'words'       => __( 'words',        'flowread' ),
-                'tooShort'    => __( 'Too short',    'flowread' ),
-                'tooLong'     => __( 'Too long',     'flowread' ),
-                'withinRange' => __( 'Within range', 'flowread' ),
-                'minLabel'    => __( 'Min',          'flowread' ),
-                'maxLabel'    => __( 'Max',          'flowread' ),
-                'wordCount'   => __( 'Word Count',   'flowread' ),
-                'submitError' => 'admin' === $context
-                    ? __( 'Please meet the word count requirement before publishing.', 'flowread' )
-                    : __( 'Please meet the word count requirement before submitting.',  'flowread' ),
-            ],
-        ];
-    }
-
-    // -------------------------------------------------------------------------
-    // Asset enqueuing
-    // -------------------------------------------------------------------------
-
-    /**
-     * Enqueue assets on post add/edit screens for enabled post types.
-     *
-     * @param string $hook Current admin page hook.
-     */
-    public function enqueue_admin_assets( $hook ) {
-        if ( ! in_array( $hook, [ 'post.php', 'post-new.php' ], true ) ) {
-            return;
-        }
-
-        $selected_post_types = $this->get_selected_post_types();
-        if ( empty( $selected_post_types ) ) {
-            return;
-        }
-
-        $screen           = get_current_screen();
-        $current_post_type = $screen ? $screen->post_type : '';
-
-        if ( ! in_array( $current_post_type, $selected_post_types, true ) ) {
-            return;
-        }
-
-        wp_enqueue_style(
-            'flowread-dynamic-word-counter',
-            FLOWREAD_PLUGIN_URL . 'assets/app/css/dynamic-word-counter.css',
-            [],
-            FLOWREAD_VERSION
-        );
-
-        wp_enqueue_script(
-            'flowread-dynamic-word-counter-admin',
-            FLOWREAD_PLUGIN_URL . 'assets/admin/js/dynamic-word-counter.js',
-            [ 'jquery', 'wp-data' ],
-            FLOWREAD_VERSION,
-            true
-        );
-
-        wp_localize_script(
-            'flowread-dynamic-word-counter-admin',
-            'flowreadDWC',
-            $this->build_script_config( 'admin' )
-        );
-
-        wp_add_inline_style( 'flowread-dynamic-word-counter', $this->get_custom_css( $this->get_backend_options() ) );
-    }
-
-    /**
-     * Enqueue assets on the frontend when CSS selectors are configured.
-     */
-    public function enqueue_frontend_assets() {
-        $opts      = $this->get_frontend_options();
-        $selectors = isset( $opts['selectors'] ) ? trim( $opts['selectors'] ) : '';
-
-        if ( empty( $selectors ) ) {
-            return;
-        }
-
-        wp_enqueue_style(
-            'flowread-dynamic-word-counter',
-            FLOWREAD_PLUGIN_URL . 'assets/app/css/dynamic-word-counter.css',
-            [],
-            FLOWREAD_VERSION
-        );
-
-        wp_enqueue_script(
-            'flowread-dynamic-word-counter',
-            FLOWREAD_PLUGIN_URL . 'assets/app/js/dynamic-word-counter.js',
-            [ 'jquery' ],
-            FLOWREAD_VERSION,
-            true
-        );
-
-        wp_localize_script(
-            'flowread-dynamic-word-counter',
-            'flowreadDWC',
-            $this->build_script_config( 'frontend' )
-        );
-
-        wp_add_inline_style( 'flowread-dynamic-word-counter', $this->get_custom_css( $opts ) );
-    }
-
-    // -------------------------------------------------------------------------
-    // Post list word-count column
-    // -------------------------------------------------------------------------
-
-    /**
-     * Register columns for every enabled post type when the option is active.
-     */
-    private function register_word_count_columns() {
-        $options = $this->get_backend_options();
-
-        if ( empty( $options['show_word_count_column'] ) ) {
-            return;
-        }
-
-        foreach ( $this->get_selected_post_types() as $post_type ) {
-            add_filter( "manage_{$post_type}_posts_columns",        [ $this, 'add_word_count_column' ] );
-            add_action( "manage_{$post_type}_posts_custom_column",  [ $this, 'render_word_count_column' ], 10, 2 );
-        }
-    }
-
-    /**
-     * Add "Word Count" column header.
-     *
-     * @param  array $columns Existing columns.
-     * @return array
-     */
-    public function add_word_count_column( $columns ) {
-        $columns['flowread_word_count'] = __( 'Word Count', 'flowread' );
-        return $columns;
-    }
-
-    /**
-     * Output word count for a post in the custom column.
-     *
-     * @param string $column  Column name.
-     * @param int    $post_id Post ID.
-     */
-    public function render_word_count_column( $column, $post_id ) {
-        if ( 'flowread_word_count' !== $column ) {
-            return;
-        }
-
-        $opts    = $this->get_backend_options();
-        $content = get_post_field( 'post_content', $post_id );
-        $text    = ! empty( $opts['exclude_html'] ) ? wp_strip_all_tags( $content ) : wp_strip_all_tags( $content );
-        if ( ! empty( $opts['exclude_shortcodes'] ) ) {
-            $text = preg_replace( '/\[.*?\]/s', ' ', $text );
-        }
-        if ( ! empty( $opts['exclude_numbers'] ) ) {
-            $text = preg_replace( '/\b\d+\b/', ' ', $text );
-        }
-
-        echo esc_html( number_format_i18n( str_word_count( $text ) ) );
-    }
-
-    // -------------------------------------------------------------------------
-    // Settings tab
-    // -------------------------------------------------------------------------
-
-    /**
-     * Register the settings tab label.
-     *
-     * @param  array $tabs Existing tabs.
-     * @return array
-     */
-    public function register_settings_tab( $tabs ) {
-        $tabs['dynamic_word_counter'] = __( 'Dynamic Word Counter', 'flowread' );
-        return $tabs;
-    }
-
-    /**
-     * Render settings page content for this tab.
-     *
-     * @param  string $content Current rendered content.
-     * @param  string $tab     Active tab key.
-     * @return string
-     */
-    public function render_settings_content( $content, $tab ) {
-        if ( 'dynamic_word_counter' !== $tab ) {
-            return $content;
-        }
-
-        // ------------------------------------------------------------------
-        // Handle form submission
-        // ------------------------------------------------------------------
-        if (
-            isset( $_POST['flowread_dwc_nonce_field'] )
-            && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['flowread_dwc_nonce_field'] ) ), 'flowread_dwc_nonce' )
-        ) {
-            // ── Backend ───────────────────────────────────────────────────
-            if ( isset( $_POST['flowread_dwc_backend'] ) ) {
-                $raw = wp_unslash( $_POST['flowread_dwc_backend'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-                $b   = [];
-
-                if ( isset( $raw['post_types'] ) ) {
-                    $b['post_types'] = array_map( 'sanitize_text_field', (array) $raw['post_types'] );
-                }
-                $b['min_words']              = isset( $raw['min_words'] )             ? absint( $raw['min_words'] )                          : 0;
-                $b['max_words']              = isset( $raw['max_words'] )             ? absint( $raw['max_words'] )                          : 0;
-                $b['display_mode']           = isset( $raw['display_mode'] )          ? sanitize_text_field( $raw['display_mode'] )          : 'inline';
-                $b['floating_position']      = isset( $raw['floating_position'] )     ? sanitize_text_field( $raw['floating_position'] )     : 'bottom-right';
-                $b['show_progress_bar']      = ! empty( $raw['show_progress_bar'] )   ? 1 : 0;
-                $b['exclude_html']           = ! empty( $raw['exclude_html'] )        ? 1 : 0;
-                $b['exclude_shortcodes']     = ! empty( $raw['exclude_shortcodes'] )  ? 1 : 0;
-                $b['exclude_numbers']        = ! empty( $raw['exclude_numbers'] )     ? 1 : 0;
-                $b['show_word_count_column'] = ! empty( $raw['show_word_count_column'] ) ? 1 : 0;
-                $b['bg_color']               = isset( $raw['bg_color'] )              ? sanitize_hex_color( $raw['bg_color'] )               : '#ffffff';
-                $b['text_color']             = isset( $raw['text_color'] )            ? sanitize_hex_color( $raw['text_color'] )             : '#333333';
-                $b['progress_color']         = isset( $raw['progress_color'] )        ? sanitize_hex_color( $raw['progress_color'] )         : '#007cba';
-                $b['progress_bg_color']      = isset( $raw['progress_bg_color'] )     ? sanitize_hex_color( $raw['progress_bg_color'] )      : '#e0e0e0';
-                $b['font_size']              = isset( $raw['font_size'] )             ? absint( $raw['font_size'] )                         : 13;
-
-                update_option( self::BACKEND_OPTION_KEY, $b );
-            }
-
-            // ── Frontend ──────────────────────────────────────────────────
-            if ( isset( $_POST['flowread_dwc_frontend'] ) ) {
-                $raw = wp_unslash( $_POST['flowread_dwc_frontend'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-                $f   = [];
-
-                $f['selectors']          = isset( $raw['selectors'] )           ? sanitize_textarea_field( $raw['selectors'] )       : '';
-                $f['min_words']          = isset( $raw['min_words'] )           ? absint( $raw['min_words'] )                        : 0;
-                $f['max_words']          = isset( $raw['max_words'] )           ? absint( $raw['max_words'] )                        : 0;
-                $f['display_mode']       = isset( $raw['display_mode'] )        ? sanitize_text_field( $raw['display_mode'] )        : 'inline';
-                $f['floating_position']  = isset( $raw['floating_position'] )   ? sanitize_text_field( $raw['floating_position'] )   : 'bottom-right';
-                $f['show_progress_bar']  = ! empty( $raw['show_progress_bar'] ) ? 1 : 0;
-                $f['exclude_html']       = ! empty( $raw['exclude_html'] )      ? 1 : 0;
-                $f['exclude_shortcodes'] = ! empty( $raw['exclude_shortcodes'] )? 1 : 0;
-                $f['exclude_numbers']    = ! empty( $raw['exclude_numbers'] )   ? 1 : 0;
-                $f['bg_color']           = isset( $raw['bg_color'] )            ? sanitize_hex_color( $raw['bg_color'] )             : '#ffffff';
-                $f['text_color']         = isset( $raw['text_color'] )          ? sanitize_hex_color( $raw['text_color'] )           : '#333333';
-                $f['progress_color']     = isset( $raw['progress_color'] )      ? sanitize_hex_color( $raw['progress_color'] )       : '#007cba';
-                $f['progress_bg_color']  = isset( $raw['progress_bg_color'] )   ? sanitize_hex_color( $raw['progress_bg_color'] )    : '#e0e0e0';
-                $f['font_size']          = isset( $raw['font_size'] )           ? absint( $raw['font_size'] )                        : 13;
-
-                update_option( self::FRONTEND_OPTION_KEY, $f );
-            }
-
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully!', 'flowread' ) . '</p></div>';
-        }
-
-        // ------------------------------------------------------------------
-        // Render form
-        // ------------------------------------------------------------------
-        $b_opts = $this->get_backend_options();
-        $f_opts = $this->get_frontend_options();
-
-        $post_types          = get_post_types( [ 'public' => true ], 'objects' );
-        $selected_post_types = isset( $b_opts['post_types'] ) ? (array) $b_opts['post_types'] : [];
-
-        $display_modes = [
-            'inline'   => __( 'Inline (below editor / textarea)', 'flowread' ),
-            'floating' => __( 'Floating badge',                   'flowread' ),
-        ];
-        $display_modes_admin = [
-            'inline'   => __( 'Inline (Top Right)', 'flowread' ),
-            'floating' => __( 'Floating badge',                   'flowread' ),
-        ];
-
-        $floating_positions = [
-            'bottom-right' => __( 'Bottom Right', 'flowread' ),
-            'bottom-left'  => __( 'Bottom Left',  'flowread' ),
-            'top-right'    => __( 'Top Right',    'flowread' ),
-            'top-left'     => __( 'Top Left',     'flowread' ),
-        ];
-
-        ?>
-        <div class="flow-read-settings-wrap flowread-dwc-settings">
-
-            <div class="flow-read-heading">
-                <h2><?php esc_html_e( 'Dynamic Word Counter Settings', 'flowread' ); ?></h2>
-                <p><?php esc_html_e( 'Configure real-time word counting with min/max limits, progress indicator, and UI customisation.', 'flowread' ); ?></p>
-            </div>
-
-            <form method="post" action="">
-                <?php wp_nonce_field( 'flowread_dwc_nonce', 'flowread_dwc_nonce_field' ); ?>
-
-                <!-- ════════════════════════════════════════════════════════ -->
-                <!-- BACKEND (Admin Editor) Settings                         -->
-                <!-- ════════════════════════════════════════════════════════ -->
-                <div class="flow-read-heading" style="margin-top:8px;">
-                    <h3 style="border-left:4px solid #007cba;padding-left:10px;margin-bottom:4px;">
-                        <?php esc_html_e( 'Backend — Admin Editor Settings', 'flowread' ); ?>
-                    </h3>
-                    <p><?php esc_html_e( 'Shown in the post add/edit screen for selected post types (Gutenberg + Classic Editor).', 'flowread' ); ?></p>
-                </div>
-
-                <!-- Post Types -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width:100%;">
-                        <label><?php esc_html_e( 'Apply to Post Types', 'flowread' ); ?></label>
-                        <div class="checkbox-group">
-                            <?php foreach ( $post_types as $pt ) :
-                                if ( 'attachment' === $pt->name ) { continue; }
-                                ?>
-                                <label>
-                                    <input type="checkbox"
-                                           name="flowread_dwc_backend[post_types][]"
-                                           value="<?php echo esc_attr( $pt->name ); ?>"
-                                           <?php checked( in_array( $pt->name, $selected_post_types, true ) ); ?> />
-                                    <?php echo esc_html( $pt->label ); ?>
-                                </label>
-                                <br />
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Word Limits -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width:calc(50% - 8px);">
-                        <label for="flowread_b_min_words"><?php esc_html_e( 'Minimum Words', 'flowread' ); ?></label>
-                        <input type="number" id="flowread_b_min_words"
-                               name="flowread_dwc_backend[min_words]"
-                               min="0"
-                               value="<?php echo esc_attr( isset( $b_opts['min_words'] ) ? $b_opts['min_words'] : 0 ); ?>" />
-                        <p class="description"><?php esc_html_e( 'Set to 0 to disable.', 'flowread' ); ?></p>
-                    </div>
-                    <div class="setting-group-field" style="width:calc(50% - 8px);">
-                        <label for="flowread_b_max_words"><?php esc_html_e( 'Maximum Words', 'flowread' ); ?></label>
-                        <input type="number" id="flowread_b_max_words"
-                               name="flowread_dwc_backend[max_words]"
-                               min="0"
-                               value="<?php echo esc_attr( isset( $b_opts['max_words'] ) ? $b_opts['max_words'] : 0 ); ?>" />
-                        <p class="description"><?php esc_html_e( 'Set to 0 to disable.', 'flowread' ); ?></p>
-                    </div>
-                </div>
-
-                <!-- Display Mode -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width:calc(50% - 8px);">
-                        <label for="flowread_b_display_mode"><?php esc_html_e( 'Display Mode', 'flowread' ); ?></label>
-                        <select id="flowread_b_display_mode" name="flowread_dwc_backend[display_mode]">
-                            <?php foreach ( $display_modes_admin as $val => $lbl ) : ?>
-                                <option value="<?php echo esc_attr( $val ); ?>"
-                                    <?php selected( isset( $b_opts['display_mode'] ) ? $b_opts['display_mode'] : 'inline', $val ); ?>>
-                                    <?php echo esc_html( $lbl ); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <p class="description"><?php esc_html_e( 'Floating badge is fixed to the viewport corner.', 'flowread' ); ?></p>
-                    </div>
-                    <div class="setting-group-field" style="width:calc(50% - 8px);">
-                        <label for="flowread_b_floating_position"><?php esc_html_e( 'Floating Badge Position', 'flowread' ); ?></label>
-                        <select id="flowread_b_floating_position" name="flowread_dwc_backend[floating_position]">
-                            <?php foreach ( $floating_positions as $val => $lbl ) : ?>
-                                <option value="<?php echo esc_attr( $val ); ?>"
-                                    <?php selected( isset( $b_opts['floating_position'] ) ? $b_opts['floating_position'] : 'bottom-right', $val ); ?>>
-                                    <?php echo esc_html( $lbl ); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Options -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width:100%;">
-                        <label><?php esc_html_e( 'Options', 'flowread' ); ?></label>
-                        <div class="checkbox-group">
-                            <?php $this->render_shared_checkboxes( $b_opts, 'flowread_dwc_backend', true ); ?>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- UI Customisation -->
-                <div class="flow-read-heading" style="margin-top:16px;">
-                    <h4 style="margin-bottom:4px;"><?php esc_html_e( 'UI Customisation (Backend)', 'flowread' ); ?></h4>
-                </div>
-                <?php $this->render_ui_customisation( $b_opts, 'flowread_dwc_backend', 'b' ); ?>
-
-                <hr style="margin:32px 0;border-color:#ddd;" />
-
-                <!-- ════════════════════════════════════════════════════════ -->
-                <!-- FRONTEND Settings                                        -->
-                <!-- ════════════════════════════════════════════════════════ -->
-                <div class="flow-read-heading">
-                    <h3 style="border-left:4px solid #46b450;padding-left:10px;margin-bottom:4px;">
-                        <?php esc_html_e( 'Frontend Settings', 'flowread' ); ?>
-                    </h3>
-                    <p><?php esc_html_e( 'Attaches to any textarea / input field on the public site using CSS selectors.', 'flowread' ); ?></p>
-                </div>
-
-                <!-- CSS Selectors -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width:100%;">
-                        <label for="flowread_fe_selectors"><?php esc_html_e( 'Target CSS Selectors', 'flowread' ); ?></label>
-                        <textarea id="flowread_fe_selectors"
-                                  name="flowread_dwc_frontend[selectors]"
-                                  rows="3"
-                                  style="width:100%;"><?php echo isset( $f_opts['selectors'] ) ? esc_textarea( $f_opts['selectors'] ) : ''; ?></textarea>
-                        <p class="description"><?php esc_html_e( 'CSS selectors for frontend textarea / input fields (e.g. #comment, .my-field). Separate multiple selectors with commas.', 'flowread' ); ?></p>
-                    </div>
-                </div>
-
-                <!-- Word Limits -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width:calc(50% - 8px);">
-                        <label for="flowread_fe_min_words"><?php esc_html_e( 'Minimum Words', 'flowread' ); ?></label>
-                        <input type="number" id="flowread_fe_min_words"
-                               name="flowread_dwc_frontend[min_words]"
-                               min="0"
-                               value="<?php echo esc_attr( isset( $f_opts['min_words'] ) ? $f_opts['min_words'] : 0 ); ?>" />
-                        <p class="description"><?php esc_html_e( 'Set to 0 to disable.', 'flowread' ); ?></p>
-                    </div>
-                    <div class="setting-group-field" style="width:calc(50% - 8px);">
-                        <label for="flowread_fe_max_words"><?php esc_html_e( 'Maximum Words', 'flowread' ); ?></label>
-                        <input type="number" id="flowread_fe_max_words"
-                               name="flowread_dwc_frontend[max_words]"
-                               min="0"
-                               value="<?php echo esc_attr( isset( $f_opts['max_words'] ) ? $f_opts['max_words'] : 0 ); ?>" />
-                        <p class="description"><?php esc_html_e( 'Set to 0 to disable.', 'flowread' ); ?></p>
-                    </div>
-                </div>
-
-                <!-- Display Mode -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width:calc(50% - 8px);">
-                        <label for="flowread_fe_display_mode"><?php esc_html_e( 'Display Mode', 'flowread' ); ?></label>
-                        <select id="flowread_fe_display_mode" name="flowread_dwc_frontend[display_mode]">
-                            <?php foreach ( $display_modes as $val => $lbl ) : ?>
-                                <option value="<?php echo esc_attr( $val ); ?>"
-                                    <?php selected( isset( $f_opts['display_mode'] ) ? $f_opts['display_mode'] : 'inline', $val ); ?>>
-                                    <?php echo esc_html( $lbl ); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <p class="description"><?php esc_html_e( 'Inline: shown below the textarea. Floating: badge anchored to the corner of the textarea.', 'flowread' ); ?></p>
-                    </div>
-                    <div class="setting-group-field" style="width:calc(50% - 8px);">
-                        <label for="flowread_fe_floating_position"><?php esc_html_e( 'Floating Badge Position', 'flowread' ); ?></label>
-                        <select id="flowread_fe_floating_position" name="flowread_dwc_frontend[floating_position]">
-                            <?php foreach ( $floating_positions as $val => $lbl ) : ?>
-                                <option value="<?php echo esc_attr( $val ); ?>"
-                                    <?php selected( isset( $f_opts['floating_position'] ) ? $f_opts['floating_position'] : 'bottom-right', $val ); ?>>
-                                    <?php echo esc_html( $lbl ); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Options -->
-                <div class="setting-group flow-read-flex">
-                    <div class="setting-group-field" style="width:100%;">
-                        <label><?php esc_html_e( 'Options', 'flowread' ); ?></label>
-                        <div class="checkbox-group">
-                            <?php $this->render_shared_checkboxes( $f_opts, 'flowread_dwc_frontend', false ); ?>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- UI Customisation -->
-                <div class="flow-read-heading" style="margin-top:16px;">
-                    <h4 style="margin-bottom:4px;"><?php esc_html_e( 'UI Customisation (Frontend)', 'flowread' ); ?></h4>
-                </div>
-                <?php $this->render_ui_customisation( $f_opts, 'flowread_dwc_frontend', 'fe' ); ?>
-
-                <?php submit_button( __( 'Save Settings', 'flowread' ) ); ?>
-            </form>
-        </div>
-        <script>
-        (function () {
-            function toggleFloatingPos( selectId, floatingSelectId ) {
-                var sel  = document.getElementById( selectId );
-                var wrap = document.getElementById( floatingSelectId )
-                               ? document.getElementById( floatingSelectId ).closest( '.setting-group-field' )
-                               : null;
-                if ( ! sel || ! wrap ) { return; }
-                function update() {
-                    wrap.style.display = ( sel.value === 'floating' ) ? '' : 'none';
-                }
-                sel.addEventListener( 'change', update );
-                update();
-            }
-            toggleFloatingPos( 'flowread_b_display_mode',  'flowread_b_floating_position' );
-            toggleFloatingPos( 'flowread_fe_display_mode', 'flowread_fe_floating_position' );
-        }());
-        </script>
-        <?php
-
-        return $content;
-    }
-
-    // ─── Reusable form partials ───────────────────────────────────────────────
-
-    /**
-     * Render shared option checkboxes.
-     *
-     * @param array  $opts        Saved options.
-     * @param string $input_name  Input name prefix.
-     * @param bool   $show_column Show the post-list word-count column checkbox (backend only).
-     */
-    private function render_shared_checkboxes( $opts, $input_name, $show_column ) {
-        ?>
-        <label>
-            <input type="checkbox"
-                   name="<?php echo esc_attr( $input_name ); ?>[show_progress_bar]"
-                   value="1"
-                   <?php checked( ! empty( $opts['show_progress_bar'] ) ); ?> />
-            <?php esc_html_e( 'Show Progress Bar', 'flowread' ); ?>
-        </label>
-        <br />
-        <label>
-            <input type="checkbox"
-                   name="<?php echo esc_attr( $input_name ); ?>[exclude_html]"
-                   value="1"
-                   <?php checked( ! empty( $opts['exclude_html'] ) ); ?> />
-            <?php esc_html_e( 'Exclude HTML Tags from Word Count', 'flowread' ); ?>
-        </label>
-        <br />
-        <label>
-            <input type="checkbox"
-                   name="<?php echo esc_attr( $input_name ); ?>[exclude_shortcodes]"
-                   value="1"
-                   <?php checked( ! empty( $opts['exclude_shortcodes'] ) ); ?> />
-            <?php esc_html_e( 'Exclude Shortcodes from Word Count', 'flowread' ); ?>
-        </label>
-        <br />
-        <label>
-            <input type="checkbox"
-                   name="<?php echo esc_attr( $input_name ); ?>[exclude_numbers]"
-                   value="1"
-                   <?php checked( ! empty( $opts['exclude_numbers'] ) ); ?> />
-            <?php esc_html_e( 'Exclude Numbers from Word Count', 'flowread' ); ?>
-        </label>
-        <?php if ( $show_column ) : ?>
-        <br />
-        <label>
-            <input type="checkbox"
-                   name="<?php echo esc_attr( $input_name ); ?>[show_word_count_column]"
-                   value="1"
-                   <?php checked( ! empty( $opts['show_word_count_column'] ) ); ?> />
-            <?php esc_html_e( 'Show Word Count Column in Post List', 'flowread' ); ?>
-        </label>
-        <?php endif;
-    }
-
-    /**
-     * Render UI customisation colour/size fields.
-     *
-     * @param array  $opts       Saved options.
-     * @param string $input_name Input name prefix.
-     * @param string $id_pfx     Short prefix for HTML element IDs ('b' or 'fe').
-     */
-    private function render_ui_customisation( $opts, $input_name, $id_pfx ) {
-        ?>
-        <div class="setting-group flow-read-flex">
-            <div class="setting-group-field" style="width:calc(33% - 16px);">
-                <label for="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_bg_color"><?php esc_html_e( 'Background Color', 'flowread' ); ?></label>
-                <input type="text" class="flowread-color-field"
-                       id="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_bg_color"
-                       name="<?php echo esc_attr( $input_name ); ?>[bg_color]"
-                       data-default-color="#ffffff"
-                       value="<?php echo esc_attr( isset( $opts['bg_color'] ) ? $opts['bg_color'] : '#ffffff' ); ?>" />
-            </div>
-            <div class="setting-group-field" style="width:calc(33% - 16px);">
-                <label for="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_text_color"><?php esc_html_e( 'Text Color', 'flowread' ); ?></label>
-                <input type="text" class="flowread-color-field"
-                       id="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_text_color"
-                       name="<?php echo esc_attr( $input_name ); ?>[text_color]"
-                       data-default-color="#333333"
-                       value="<?php echo esc_attr( isset( $opts['text_color'] ) ? $opts['text_color'] : '#333333' ); ?>" />
-            </div>
-            <div class="setting-group-field" style="width:calc(33% - 16px);">
-                <label for="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_font_size"><?php esc_html_e( 'Font Size (px)', 'flowread' ); ?></label>
-                <input type="number"
-                       id="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_font_size"
-                       name="<?php echo esc_attr( $input_name ); ?>[font_size]"
-                       min="8" max="32"
-                       value="<?php echo esc_attr( isset( $opts['font_size'] ) ? $opts['font_size'] : 13 ); ?>" />
-            </div>
-        </div>
-        <div class="setting-group flow-read-flex">
-            <div class="setting-group-field" style="width:calc(50% - 8px);">
-                <label for="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_progress_color"><?php esc_html_e( 'Progress Bar Color', 'flowread' ); ?></label>
-                <input type="text" class="flowread-color-field"
-                       id="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_progress_color"
-                       name="<?php echo esc_attr( $input_name ); ?>[progress_color]"
-                       data-default-color="#007cba"
-                       value="<?php echo esc_attr( isset( $opts['progress_color'] ) ? $opts['progress_color'] : '#007cba' ); ?>" />
-            </div>
-            <div class="setting-group-field" style="width:calc(50% - 8px);">
-                <label for="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_progress_bg_color"><?php esc_html_e( 'Progress Bar Track Color', 'flowread' ); ?></label>
-                <input type="text" class="flowread-color-field"
-                       id="flowread_dwc_<?php echo esc_attr( $id_pfx ); ?>_progress_bg_color"
-                       name="<?php echo esc_attr( $input_name ); ?>[progress_bg_color]"
-                       data-default-color="#e0e0e0"
-                       value="<?php echo esc_attr( isset( $opts['progress_bg_color'] ) ? $opts['progress_bg_color'] : '#e0e0e0' ); ?>" />
-            </div>
-        </div>
-        <?php
-    }
+	const BACKEND_OPTION_KEY  = 'flowread_dwc_backend';
+	const FRONTEND_OPTION_KEY = 'flowread_dwc_frontend';
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
+		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_frontend_assets' ] );
+		add_filter( 'flowread_admin_features', [ $this, 'register_feature' ], 12 );
+
+		$this->register_word_count_columns();
+	}
+
+	// -------------------------------------------------------------------------
+	// Helpers
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Return saved backend (admin editor) options.
+	 *
+	 * @return array
+	 */
+	private function get_backend_options() {
+		return (array) get_option( self::BACKEND_OPTION_KEY, [] );
+	}
+
+	/**
+	 * Return saved frontend options.
+	 *
+	 * @return array
+	 */
+	private function get_frontend_options() {
+		return (array) get_option( self::FRONTEND_OPTION_KEY, [] );
+	}
+
+	/**
+	 * Return selected post types from backend options.
+	 *
+	 * @return array
+	 */
+	private function get_selected_post_types() {
+		$opts = $this->get_backend_options();
+		return isset( $opts['post_types'] ) ? (array) $opts['post_types'] : [];
+	}
+
+	/**
+	 * Whether the feature is switched on.
+	 *
+	 * Before 1.1.0 there was no switch: the counter was on when editor post
+	 * types or frontend selectors were configured.
+	 *
+	 * @return bool
+	 */
+	public static function is_enabled() {
+		$backend = get_option( self::BACKEND_OPTION_KEY, null );
+
+		if ( is_array( $backend ) && isset( $backend['enabled'] ) ) {
+			return (bool) $backend['enabled'];
+		}
+
+		$frontend = (array) get_option( self::FRONTEND_OPTION_KEY, [] );
+
+		return ( is_array( $backend ) && ! empty( $backend['post_types'] ) )
+			|| ! empty( $frontend['selectors'] );
+	}
+
+	/**
+	 * Switch the feature on or off.
+	 *
+	 * @param bool $enabled State.
+	 */
+	public static function set_enabled( $enabled ) {
+		$backend = get_option( self::BACKEND_OPTION_KEY, null );
+
+		if ( ! is_array( $backend ) ) {
+			$backend = [ 'post_types' => [ 'post' ] ];
+		}
+
+		$backend['enabled'] = $enabled ? 1 : 0;
+		update_option( self::BACKEND_OPTION_KEY, $backend );
+	}
+
+	/**
+	 * Build the inline CSS string from a given options array.
+	 *
+	 * @param  array $opts Options array (backend or frontend).
+	 * @return string
+	 */
+	public function get_custom_css( $opts ) {
+		$bg_color       = ! empty( $opts['bg_color'] ) ? sanitize_hex_color( $opts['bg_color'] ) : '#ffffff';
+		$text_color     = ! empty( $opts['text_color'] ) ? sanitize_hex_color( $opts['text_color'] ) : '#333333';
+		$progress_color = ! empty( $opts['progress_color'] ) ? sanitize_hex_color( $opts['progress_color'] ) : '#007cba';
+		$progress_bg    = ! empty( $opts['progress_bg_color'] ) ? sanitize_hex_color( $opts['progress_bg_color'] ) : '#e0e0e0';
+		$font_size      = ! empty( $opts['font_size'] ) ? absint( $opts['font_size'] ) : 13;
+
+		$bg_color       = $bg_color ? $bg_color : '#ffffff';
+		$text_color     = $text_color ? $text_color : '#333333';
+		$progress_color = $progress_color ? $progress_color : '#007cba';
+		$progress_bg    = $progress_bg ? $progress_bg : '#e0e0e0';
+		$font_size      = $font_size ? $font_size : 13;
+
+		$css  = ".flowread-dwc-wrap { background-color: {$bg_color}; color: {$text_color}; font-size: {$font_size}px; }\n";
+		$css .= ".flowread-dwc-progress-bar-inner { background-color: {$progress_color}; }\n";
+		$css .= ".flowread-dwc-progress-bar-track { background-color: {$progress_bg}; }\n";
+
+		return $css;
+	}
+
+	/**
+	 * Build the wp_localize_script config array for the given context.
+	 *
+	 * @param  string $context 'admin' or 'frontend'.
+	 * @return array
+	 */
+	private function build_script_config( $context = 'admin' ) {
+		$opts = 'admin' === $context ? $this->get_backend_options() : $this->get_frontend_options();
+
+		return [
+			'context'           => $context,
+			'minWords'          => isset( $opts['min_words'] ) ? absint( $opts['min_words'] ) : 0,
+			'maxWords'          => isset( $opts['max_words'] ) ? absint( $opts['max_words'] ) : 0,
+			'displayMode'       => isset( $opts['display_mode'] ) ? $opts['display_mode'] : 'inline',
+			'floatingPos'       => isset( $opts['floating_position'] ) ? $opts['floating_position'] : 'bottom-right',
+			'showProgressBar'   => ! empty( $opts['show_progress_bar'] ),
+			'excludeHtml'       => ! empty( $opts['exclude_html'] ),
+			'excludeShortcodes' => ! empty( $opts['exclude_shortcodes'] ),
+			'excludeNumbers'    => ! empty( $opts['exclude_numbers'] ),
+			'selectors'         => 'frontend' === $context && isset( $opts['selectors'] ) ? $opts['selectors'] : '',
+			'i18n'              => [
+				'words'       => __( 'words', 'flowread' ),
+				'tooShort'    => __( 'Too short', 'flowread' ),
+				'tooLong'     => __( 'Too long', 'flowread' ),
+				'withinRange' => __( 'Within range', 'flowread' ),
+				'minLabel'    => __( 'Min', 'flowread' ),
+				'maxLabel'    => __( 'Max', 'flowread' ),
+				'wordCount'   => __( 'Word Count', 'flowread' ),
+				'submitError' => 'admin' === $context
+					? __( 'Please meet the word count requirement before publishing.', 'flowread' )
+					: __( 'Please meet the word count requirement before submitting.', 'flowread' ),
+			],
+		];
+	}
+
+	// -------------------------------------------------------------------------
+	// Asset enqueuing
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Enqueue assets on post add/edit screens for enabled post types.
+	 *
+	 * @param string $hook Current admin page hook.
+	 */
+	public function enqueue_admin_assets( $hook ) {
+		if ( ! in_array( $hook, [ 'post.php', 'post-new.php' ], true ) || ! self::is_enabled() ) {
+			return;
+		}
+
+		$selected_post_types = $this->get_selected_post_types();
+		if ( empty( $selected_post_types ) ) {
+			return;
+		}
+
+		$screen            = get_current_screen();
+		$current_post_type = $screen ? $screen->post_type : '';
+
+		if ( ! in_array( $current_post_type, $selected_post_types, true ) ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'flowread-dynamic-word-counter',
+			FLOWREAD_PLUGIN_URL . 'assets/app/css/dynamic-word-counter.css',
+			[],
+			FLOWREAD_VERSION
+		);
+
+		wp_enqueue_script(
+			'flowread-dynamic-word-counter-admin',
+			FLOWREAD_PLUGIN_URL . 'assets/admin/js/dynamic-word-counter.js',
+			[ 'jquery', 'wp-data' ],
+			FLOWREAD_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'flowread-dynamic-word-counter-admin',
+			'flowreadDWC',
+			$this->build_script_config( 'admin' )
+		);
+
+		wp_add_inline_style( 'flowread-dynamic-word-counter', $this->get_custom_css( $this->get_backend_options() ) );
+	}
+
+	/**
+	 * Enqueue assets on the frontend when CSS selectors are configured.
+	 */
+	public function enqueue_frontend_assets() {
+		if ( ! self::is_enabled() ) {
+			return;
+		}
+
+		$opts      = $this->get_frontend_options();
+		$selectors = isset( $opts['selectors'] ) ? trim( $opts['selectors'] ) : '';
+
+		if ( empty( $selectors ) ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'flowread-dynamic-word-counter',
+			FLOWREAD_PLUGIN_URL . 'assets/app/css/dynamic-word-counter.css',
+			[],
+			FLOWREAD_VERSION
+		);
+
+		wp_enqueue_script(
+			'flowread-dynamic-word-counter',
+			FLOWREAD_PLUGIN_URL . 'assets/app/js/dynamic-word-counter.js',
+			[ 'jquery' ],
+			FLOWREAD_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'flowread-dynamic-word-counter',
+			'flowreadDWC',
+			$this->build_script_config( 'frontend' )
+		);
+
+		wp_add_inline_style( 'flowread-dynamic-word-counter', $this->get_custom_css( $opts ) );
+	}
+
+	// -------------------------------------------------------------------------
+	// Post list word-count column
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Register columns for every enabled post type when the option is active.
+	 */
+	private function register_word_count_columns() {
+		$options = $this->get_backend_options();
+
+		if ( empty( $options['show_word_count_column'] ) || ! self::is_enabled() ) {
+			return;
+		}
+
+		foreach ( $this->get_selected_post_types() as $post_type ) {
+			add_filter( "manage_{$post_type}_posts_columns", [ $this, 'add_word_count_column' ] );
+			add_action( "manage_{$post_type}_posts_custom_column", [ $this, 'render_word_count_column' ], 10, 2 );
+		}
+	}
+
+	/**
+	 * Add "Word Count" column header.
+	 *
+	 * @param  array $columns Existing columns.
+	 * @return array
+	 */
+	public function add_word_count_column( $columns ) {
+		$columns['flowread_word_count'] = __( 'Word Count', 'flowread' );
+		return $columns;
+	}
+
+	/**
+	 * Output word count for a post in the custom column.
+	 *
+	 * @param string $column  Column name.
+	 * @param int    $post_id Post ID.
+	 */
+	public function render_word_count_column( $column, $post_id ) {
+		if ( 'flowread_word_count' !== $column ) {
+			return;
+		}
+
+		$opts    = $this->get_backend_options();
+		$content = get_post_field( 'post_content', $post_id );
+		$text    = wp_strip_all_tags( $content );
+		if ( ! empty( $opts['exclude_shortcodes'] ) ) {
+			$text = preg_replace( '/\[.*?\]/s', ' ', $text );
+		}
+		if ( ! empty( $opts['exclude_numbers'] ) ) {
+			$text = preg_replace( '/\b\d+\b/', ' ', $text );
+		}
+
+		echo esc_html( number_format_i18n( str_word_count( $text ) ) );
+	}
+
+	// -------------------------------------------------------------------------
+	// Admin
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Register this feature with the admin app.
+	 *
+	 * @param array $features Features.
+	 * @return array
+	 */
+	public function register_feature( $features ) {
+		$types     = $this->get_selected_post_types();
+		$frontend  = $this->get_frontend_options();
+		$selectors = isset( $frontend['selectors'] ) ? trim( $frontend['selectors'] ) : '';
+
+		$parts = [];
+		if ( $types ) {
+			/* translators: %s: post type names */
+			$parts[] = sprintf( __( 'Editor: %s', 'flowread' ), ReadingProgressBar::post_type_summary( $types ) );
+		}
+		if ( $selectors ) {
+			$parts[] = __( 'Frontend forms', 'flowread' );
+		}
+
+		$features['dynamic_word_counter'] = [
+			'title'       => __( 'Dynamic Word Counter', 'flowread' ),
+			'menu_title'  => __( 'Word Counter', 'flowread' ),
+			'description' => __( 'Live word count with min/max limits in the post editor and on any frontend form field.', 'flowread' ),
+			'icon'        => 'counter',
+			'order'       => 30,
+			'enabled'     => self::is_enabled(),
+			'needs_setup' => empty( $parts ),
+			'status'      => empty( $parts ) ? __( 'Choose post types or fields', 'flowread' ) : implode( ' · ', $parts ),
+			'guide'       => [
+				__( 'Switch <strong>Dynamic Word Counter</strong> on from the Dashboard.', 'flowread' ),
+				__( '<strong>Post editor</strong> tab: pick the post types, set optional minimum/maximum words, and turn on the posts-list column if you want it.', 'flowread' ),
+				__( '<strong>Frontend forms</strong> tab: add CSS selectors (e.g. <code>#comment</code>) to show a counter on public forms.', 'flowread' ),
+				__( 'Test your limits in the live preview box, save, then open the editor or the form.', 'flowread' ),
+			],
+			'render'      => [ $this, 'render_settings' ],
+			'preview'     => [ $this, 'render_preview' ],
+			'save'        => [ $this, 'save_settings' ],
+			'set_enabled' => [ __CLASS__, 'set_enabled' ],
+		];
+
+		return $features;
+	}
+
+	/**
+	 * Display-mode choices.
+	 *
+	 * @return array
+	 */
+	private static function display_modes() {
+		return [
+			'inline'   => __( 'Inline', 'flowread' ),
+			'floating' => __( 'Floating badge', 'flowread' ),
+		];
+	}
+
+	/**
+	 * Floating-position choices.
+	 *
+	 * @return array
+	 */
+	private static function floating_positions() {
+		return [
+			'bottom-right' => __( 'Bottom right', 'flowread' ),
+			'bottom-left'  => __( 'Bottom left', 'flowread' ),
+			'top-right'    => __( 'Top right', 'flowread' ),
+			'top-left'     => __( 'Top left', 'flowread' ),
+		];
+	}
+
+	/**
+	 * Settings cards (two tabs: Editor / Frontend forms).
+	 */
+	public function render_settings() {
+		$b = $this->get_backend_options();
+		$f = $this->get_frontend_options();
+		?>
+		<div class="fr-tabs" role="tablist" data-fr-tabs>
+			<button type="button" class="fr-tabs__tab is-active" role="tab" aria-selected="true" data-fr-tab="editor">
+				<?php UI::icon( 'edit', 16 ); ?><?php esc_html_e( 'Post editor', 'flowread' ); ?>
+			</button>
+			<button type="button" class="fr-tabs__tab" role="tab" aria-selected="false" data-fr-tab="frontend">
+				<?php UI::icon( 'globe', 16 ); ?><?php esc_html_e( 'Frontend forms', 'flowread' ); ?>
+			</button>
+		</div>
+
+		<div class="fr-tab-panel" role="tabpanel" data-fr-panel="editor">
+			<?php
+			UI::card_open( __( 'Where it appears', 'flowread' ), __( 'The counter shows on the add/edit screen (block editor and classic editor).', 'flowread' ), 'layout' );
+			UI::field(
+				[
+					'type'       => 'post_types',
+					'layout'     => 'stacked',
+					'name'       => self::BACKEND_OPTION_KEY . '[post_types]',
+					'label'      => __( 'Post types', 'flowread' ),
+					'value'      => $this->get_selected_post_types(),
+					'empty_hint' => __( 'Select at least one post type to show the counter in the editor.', 'flowread' ),
+				]
+			);
+			UI::field(
+				[
+					'type'  => 'toggle',
+					'name'  => self::BACKEND_OPTION_KEY . '[show_word_count_column]',
+					'label' => __( 'Word count column', 'flowread' ),
+					'help'  => __( 'Adds a "Word Count" column to the posts list.', 'flowread' ),
+					'value' => ! empty( $b['show_word_count_column'] ),
+				]
+			);
+			UI::card_close();
+
+			$this->render_limit_cards( $b, self::BACKEND_OPTION_KEY, true );
+			?>
+		</div>
+
+		<div class="fr-tab-panel" role="tabpanel" data-fr-panel="frontend" hidden>
+			<?php
+			UI::card_open( __( 'Target fields', 'flowread' ), __( 'Attach the counter to textareas or inputs on your public site.', 'flowread' ), 'target' );
+			UI::field(
+				[
+					'type'        => 'textarea',
+					'layout'      => 'stacked',
+					'name'        => self::FRONTEND_OPTION_KEY . '[selectors]',
+					'label'       => __( 'CSS selectors', 'flowread' ),
+					'help'        => __( 'Separate multiple selectors with commas, e.g. <code>#comment, .review-text</code>. Leave empty to turn the frontend counter off.', 'flowread' ),
+					'value'       => isset( $f['selectors'] ) ? $f['selectors'] : '',
+					'placeholder' => '#comment, .my-field',
+				]
+			);
+			UI::card_close();
+
+			$this->render_limit_cards( $f, self::FRONTEND_OPTION_KEY, false );
+			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Limits, behaviour and appearance cards for one context.
+	 *
+	 * @param array  $opts    Saved options.
+	 * @param string $name    Option key (input name prefix).
+	 * @param bool   $backend Backend context.
+	 */
+	private function render_limit_cards( $opts, $name, $backend ) {
+		UI::card_open( __( 'Word limits', 'flowread' ), __( 'Use 0 to disable a limit.', 'flowread' ), 'sliders' );
+
+		UI::field(
+			[
+				'type'  => 'number',
+				'name'  => $name . '[min_words]',
+				'label' => __( 'Minimum words', 'flowread' ),
+				'help'  => $backend
+					? __( 'Editors are asked to reach this before publishing.', 'flowread' )
+					: __( 'Visitors must reach this before submitting.', 'flowread' ),
+				'value' => isset( $opts['min_words'] ) ? absint( $opts['min_words'] ) : 0,
+				'min'   => 0,
+				'unit'  => __( 'words', 'flowread' ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'  => 'number',
+				'name'  => $name . '[max_words]',
+				'label' => __( 'Maximum words', 'flowread' ),
+				'value' => isset( $opts['max_words'] ) ? absint( $opts['max_words'] ) : 0,
+				'min'   => 0,
+				'unit'  => __( 'words', 'flowread' ),
+			]
+		);
+
+		UI::subheading( __( 'Counting rules', 'flowread' ) );
+
+		UI::field(
+			[
+				'type'  => 'toggle',
+				'name'  => $name . '[exclude_shortcodes]',
+				'label' => __( 'Ignore shortcodes', 'flowread' ),
+				'value' => ! empty( $opts['exclude_shortcodes'] ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'  => 'toggle',
+				'name'  => $name . '[exclude_numbers]',
+				'label' => __( 'Ignore numbers', 'flowread' ),
+				'value' => ! empty( $opts['exclude_numbers'] ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'  => 'toggle',
+				'name'  => $name . '[exclude_html]',
+				'label' => __( 'Ignore HTML tags', 'flowread' ),
+				'value' => ! empty( $opts['exclude_html'] ),
+			]
+		);
+
+		UI::card_close();
+
+		UI::card_open( __( 'Counter display', 'flowread' ), __( 'How the counter looks and where it sits.', 'flowread' ), 'palette' );
+
+		UI::field(
+			[
+				'type'    => 'segmented',
+				'name'    => $name . '[display_mode]',
+				'label'   => __( 'Display mode', 'flowread' ),
+				'help'    => $backend
+					? __( 'Inline sits at the top right of the editor; floating stays fixed in a screen corner.', 'flowread' )
+					: __( 'Inline sits below the field; floating is anchored to a corner of the field.', 'flowread' ),
+				'value'   => isset( $opts['display_mode'] ) ? $opts['display_mode'] : 'inline',
+				'options' => self::display_modes(),
+			]
+		);
+
+		UI::field(
+			[
+				'type'    => 'select',
+				'name'    => $name . '[floating_position]',
+				'label'   => __( 'Badge corner', 'flowread' ),
+				'value'   => isset( $opts['floating_position'] ) ? $opts['floating_position'] : 'bottom-right',
+				'options' => self::floating_positions(),
+				'show_if' => [ $name . '[display_mode]' => 'floating' ],
+			]
+		);
+
+		UI::field(
+			[
+				'type'  => 'toggle',
+				'name'  => $name . '[show_progress_bar]',
+				'label' => __( 'Progress bar', 'flowread' ),
+				'help'  => __( 'A mini bar that fills towards the limit.', 'flowread' ),
+				'value' => ! empty( $opts['show_progress_bar'] ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'  => 'range',
+				'name'  => $name . '[font_size]',
+				'label' => __( 'Font size', 'flowread' ),
+				'value' => ! empty( $opts['font_size'] ) ? absint( $opts['font_size'] ) : 13,
+				'min'   => 8,
+				'max'   => 32,
+				'unit'  => 'px',
+			]
+		);
+
+		$colors = [
+			'bg_color'          => [ __( 'Background', 'flowread' ), '#ffffff' ],
+			'text_color'        => [ __( 'Text color', 'flowread' ), '#333333' ],
+			'progress_color'    => [ __( 'Progress color', 'flowread' ), '#007cba' ],
+			'progress_bg_color' => [ __( 'Progress track', 'flowread' ), '#e0e0e0' ],
+		];
+
+		foreach ( $colors as $key => $color ) {
+			UI::field(
+				[
+					'type'    => 'color',
+					'name'    => $name . '[' . $key . ']',
+					'label'   => $color[0],
+					'value'   => ! empty( $opts[ $key ] ) ? $opts[ $key ] : $color[1],
+					'default' => $color[1],
+					'show_if' => 0 === strpos( $key, 'progress' ) ? [ $name . '[show_progress_bar]' => '1' ] : [],
+				]
+			);
+		}
+
+		UI::card_close();
+	}
+
+	/**
+	 * Live preview panel.
+	 */
+	public function render_preview() {
+		UI::preview_open();
+		?>
+		<div class="fr-dwc-preview" data-fr-preview="dynamic_word_counter">
+			<p class="fr-dwc-preview__context" data-dwc-context></p>
+			<div class="fr-dwc-preview__field">
+				<textarea rows="6" aria-label="<?php esc_attr_e( 'Type here to test the counter', 'flowread' ); ?>" data-dwc-input><?php esc_html_e( 'Start typing here to try the counter. Every word you add updates the count, the status and the progress bar in real time, exactly like your editors and visitors will see it.', 'flowread' ); ?></textarea>
+				<div class="fr-dwc-widget" data-dwc-widget>
+					<div class="fr-dwc-widget__row">
+						<span><?php esc_html_e( 'Word Count', 'flowread' ); ?>: <strong data-dwc-count>0</strong> <?php esc_html_e( 'words', 'flowread' ); ?></span>
+						<span class="fr-dwc-widget__limits" data-dwc-limits></span>
+						<span class="fr-dwc-widget__status" data-dwc-status></span>
+					</div>
+					<div class="fr-dwc-widget__track" data-dwc-track><div class="fr-dwc-widget__fill" data-dwc-fill></div></div>
+				</div>
+			</div>
+		</div>
+		<?php
+		UI::preview_close( __( 'Type in the box to test your limits.', 'flowread' ) );
+	}
+
+	/**
+	 * Sanitize one context's options.
+	 *
+	 * @param array $raw     Raw input.
+	 * @param bool  $backend Backend context.
+	 * @return array
+	 */
+	private function sanitize_context( $raw, $backend ) {
+		$raw      = is_array( $raw ) ? $raw : [];
+		$defaults = [
+			'bg_color'          => '#ffffff',
+			'text_color'        => '#333333',
+			'progress_color'    => '#007cba',
+			'progress_bg_color' => '#e0e0e0',
+		];
+
+		$clean = [];
+
+		if ( $backend ) {
+			$public_types        = array_keys( get_post_types( [ 'public' => true ] ) );
+			$clean['post_types'] = isset( $raw['post_types'] )
+				? array_values( array_intersect( array_map( 'sanitize_key', (array) $raw['post_types'] ), $public_types ) )
+				: [];
+		} else {
+			$clean['selectors'] = isset( $raw['selectors'] ) ? sanitize_textarea_field( $raw['selectors'] ) : '';
+		}
+
+		$clean['min_words']         = isset( $raw['min_words'] ) ? absint( $raw['min_words'] ) : 0;
+		$clean['max_words']         = isset( $raw['max_words'] ) ? absint( $raw['max_words'] ) : 0;
+		$clean['display_mode']      = isset( $raw['display_mode'] ) && array_key_exists( $raw['display_mode'], self::display_modes() ) ? $raw['display_mode'] : 'inline';
+		$clean['floating_position'] = isset( $raw['floating_position'] ) && array_key_exists( $raw['floating_position'], self::floating_positions() ) ? $raw['floating_position'] : 'bottom-right';
+
+		foreach ( [ 'show_progress_bar', 'exclude_html', 'exclude_shortcodes', 'exclude_numbers' ] as $flag ) {
+			$clean[ $flag ] = ! empty( $raw[ $flag ] ) ? 1 : 0;
+		}
+		if ( $backend ) {
+			$clean['show_word_count_column'] = ! empty( $raw['show_word_count_column'] ) ? 1 : 0;
+		}
+
+		foreach ( $defaults as $key => $fallback ) {
+			$color         = isset( $raw[ $key ] ) ? sanitize_hex_color( $raw[ $key ] ) : '';
+			$clean[ $key ] = $color ? $color : $fallback;
+		}
+
+		$clean['font_size'] = isset( $raw['font_size'] ) ? min( 32, max( 8, absint( $raw['font_size'] ) ) ) : 13;
+
+		return $clean;
+	}
+
+	/**
+	 * Save settings from the request.
+	 *
+	 * @param array $request Unslashed $_POST.
+	 */
+	public function save_settings( $request ) {
+		$backend            = $this->sanitize_context( isset( $request[ self::BACKEND_OPTION_KEY ] ) ? $request[ self::BACKEND_OPTION_KEY ] : [], true );
+		$backend['enabled'] = self::is_enabled() ? 1 : 0;
+
+		update_option( self::BACKEND_OPTION_KEY, $backend );
+		update_option(
+			self::FRONTEND_OPTION_KEY,
+			$this->sanitize_context( isset( $request[ self::FRONTEND_OPTION_KEY ] ) ? $request[ self::FRONTEND_OPTION_KEY ] : [], false )
+		);
+	}
 }

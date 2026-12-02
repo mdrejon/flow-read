@@ -1,11 +1,17 @@
 <?php
 /**
- * VoiceCraft – Server-side Text to Voice with MP3 storage
+ * Voice Narrator – Server-side Text to Voice with MP3 storage
+ *
+ * Option `flowread_voicecraft` (unchanged structure, plus `enabled`):
+ *   enabled, post_types, position, language, voice_gender, player_label, accent_color
  *
  * @package FlowRead\Addons\VoiceNarrator
  */
 
 namespace FlowRead\Addons\VoiceNarrator;
+
+use FlowRead\Admin\UI;
+use FlowRead\Addons\ReadingProgressBar\ReadingProgressBar;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,9 +29,8 @@ class VoiceNarrator {
 	const META_VOICE     = '_flowread_voice_name';
 
 	public function __construct() {
-		// Settings tab
-		add_filter( 'flowread_settings_tabs_menus',  [ $this, 'register_tab' ], 12 );
-		add_filter( 'flowread_settings_tab_content', [ $this, 'render_settings_tab' ], 12, 2 );
+		// Admin app
+		add_filter( 'flowread_admin_features', [ $this, 'register_feature' ], 13 );
 
 		// Frontend player (auto-inject + shortcode)
 		$frontend = new Frontend();
@@ -38,7 +43,7 @@ class VoiceNarrator {
 		add_action( 'add_meta_boxes',        [ $metabox, 'register' ] );
 		add_action( 'admin_enqueue_scripts', [ $metabox, 'enqueue_assets' ] );
 
-		// Gutenberg block
+		// Gutenberg block (always registered so saved blocks stay valid)
 		$block = new Block();
 		add_action( 'init',                  [ $block, 'register' ], 15 );
 
@@ -48,36 +53,15 @@ class VoiceNarrator {
 		add_action( 'wp_ajax_flowread_delete_voice',   [ $ajax, 'delete_voice' ] );
 	}
 
-	// ── Settings Tab ──────────────────────────────────────────────────────────
+	// ── Choices ───────────────────────────────────────────────────────────────
 
-	public function register_tab( array $tabs ): array {
-		$tabs['voice_narrator'] = __( 'VoiceCraft', 'flowread' );
-		return $tabs;
-	}
-
-	public function render_settings_tab( string $content, string $tab ): string {
-		if ( 'voice_narrator' !== $tab ) {
-			return $content;
-		}
-
-		if (
-			isset( $_POST['flowread_voicecraft_nonce'] ) &&
-			wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['flowread_voicecraft_nonce'] ) ), 'flowread_voicecraft_save' )
-		) {
-			$this->save_settings();
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully!', 'flowread' ) . '</p></div>';
-		}
-
-		$opts       = self::get_option();
-		$post_types = get_post_types( [ 'public' => true ], 'objects' );
-
-		$positions = [
-			'after_content'  => __( 'After Content',               'flowread' ),
-			'before_content' => __( 'Before Content',              'flowread' ),
-			'manual'         => __( 'Manual (shortcode/block only)', 'flowread' ),
-		];
-
-		$languages = [
+	/**
+	 * Supported narration languages.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function languages(): array {
+		return [
 			'en'    => 'English (US)',
 			'en-gb' => 'English (UK)',
 			'en-au' => 'English (AU)',
@@ -98,141 +82,257 @@ class VoiceNarrator {
 			'tr'    => 'Turkish',
 			'sv'    => 'Swedish',
 		];
+	}
+
+	/**
+	 * Player positions.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function positions(): array {
+		return [
+			'before_content' => __( 'Before content', 'flowread' ),
+			'after_content'  => __( 'After content', 'flowread' ),
+			'manual'         => __( 'Manual only', 'flowread' ),
+		];
+	}
+
+	// ── Enable / disable ──────────────────────────────────────────────────────
+
+	/**
+	 * Whether the feature is switched on.
+	 */
+	public static function is_enabled(): bool {
+		$saved = get_option( self::OPTION_KEY, null );
+
+		if ( ! is_array( $saved ) ) {
+			return false;
+		}
+
+		return isset( $saved['enabled'] ) ? (bool) $saved['enabled'] : true;
+	}
+
+	/**
+	 * Switch the feature on or off.
+	 *
+	 * @param bool $enabled State.
+	 */
+	public static function set_enabled( $enabled ): void {
+		$opts            = self::get_option();
+		$opts['enabled'] = $enabled ? 1 : 0;
+		update_option( self::OPTION_KEY, $opts );
+	}
+
+	// ── Admin app ─────────────────────────────────────────────────────────────
+
+	/**
+	 * Register this feature with the admin app.
+	 *
+	 * @param array $features Features.
+	 * @return array
+	 */
+	public function register_feature( $features ) {
+		$opts  = self::get_option();
+		$query = new \WP_Query(
+			[
+				'post_type'      => 'any',
+				'post_status'    => 'any',
+				'meta_key'       => self::META_URL, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- dashboard count only.
+				'fields'         => 'ids',
+				'posts_per_page' => 1,
+			]
+		);
+
+		$features['voice_narrator'] = [
+			'title'       => __( 'Voice Narrator', 'flowread' ),
+			'menu_title'  => __( 'Voice Narrator', 'flowread' ),
+			'description' => __( 'Turn articles into audio and add a listen player so readers can enjoy posts on the go.', 'flowread' ),
+			'icon'        => 'voice',
+			'order'       => 40,
+			'badge'       => __( 'Beta', 'flowread' ),
+			'enabled'     => self::is_enabled(),
+			'needs_setup' => empty( $opts['post_types'] ),
+			'status'      => empty( $opts['post_types'] )
+				? __( 'Choose post types', 'flowread' )
+				: ReadingProgressBar::post_type_summary( $opts['post_types'] ),
+			'metric'      => [
+				'label' => __( 'Audio narrations', 'flowread' ),
+				'value' => number_format_i18n( (int) $query->found_posts ),
+			],
+			'guide'       => [
+				__( 'Switch <strong>Voice Narrator</strong> on from the Dashboard and choose the post types.', 'flowread' ),
+				__( 'Open a post and use the <strong>FlowVoice – Generate Audio</strong> panel in the sidebar to create the MP3.', 'flowread' ),
+				__( 'The player appears automatically before or after the content, or place it yourself with the block or shortcode.', 'flowread' ),
+			],
+			'shortcodes'  => [
+				[ '[flowread_voice_player]', __( 'Audio player for the current post.', 'flowread' ) ],
+				[ __( 'FlowVoice Player block', 'flowread' ), __( 'Block editor → Media → FlowVoice Player.', 'flowread' ) ],
+			],
+			'render'      => [ $this, 'render_settings' ],
+			'preview'     => [ $this, 'render_preview' ],
+			'save'        => [ $this, 'save_settings' ],
+			'set_enabled' => [ __CLASS__, 'set_enabled' ],
+		];
+
+		return $features;
+	}
+
+	/**
+	 * Settings cards.
+	 */
+	public function render_settings() {
+		$opts = self::get_option();
+		$name = self::OPTION_KEY;
+
+		UI::card_open( __( 'Where it appears', 'flowread' ), __( 'Post types get the "Generate Audio" panel in the editor and the player on the page.', 'flowread' ), 'layout' );
+
+		UI::field(
+			[
+				'type'       => 'post_types',
+				'layout'     => 'stacked',
+				'name'       => $name . '[post_types]',
+				'label'      => __( 'Post types', 'flowread' ),
+				'value'      => (array) $opts['post_types'],
+				'empty_hint' => __( 'Select at least one post type.', 'flowread' ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'    => 'select',
+				'name'    => $name . '[position]',
+				'label'   => __( 'Player position', 'flowread' ),
+				'help'    => __( 'Shown automatically on posts that have generated audio. "Manual only" uses the block or shortcode.', 'flowread' ),
+				'value'   => $opts['position'],
+				'options' => self::positions(),
+			]
+		);
+
+		UI::card_close();
+
+		UI::card_open( __( 'Default voice', 'flowread' ), __( 'Pre-selected in the editor panel. Editors can change it per post.', 'flowread' ), 'voice' );
+
+		UI::field(
+			[
+				'type'    => 'select',
+				'name'    => $name . '[language]',
+				'label'   => __( 'Language', 'flowread' ),
+				'value'   => $opts['language'],
+				'options' => self::languages(),
+			]
+		);
+
+		UI::field(
+			[
+				'type'    => 'segmented',
+				'name'    => $name . '[voice_gender]',
+				'label'   => __( 'Voice', 'flowread' ),
+				'value'   => $opts['voice_gender'],
+				'options' => [
+					'female' => __( 'Female', 'flowread' ),
+					'male'   => __( 'Male', 'flowread' ),
+				],
+			]
+		);
+
+		UI::card_close();
+
+		UI::card_open( __( 'Player', 'flowread' ), __( 'How the audio player looks to readers.', 'flowread' ), 'palette' );
+
+		UI::field(
+			[
+				'type'        => 'text',
+				'name'        => $name . '[player_label]',
+				'label'       => __( 'Player heading', 'flowread' ),
+				'value'       => $opts['player_label'],
+				'placeholder' => __( 'Listen to this article', 'flowread' ),
+			]
+		);
+
+		UI::field(
+			[
+				'type'    => 'color',
+				'name'    => $name . '[accent_color]',
+				'label'   => __( 'Accent color', 'flowread' ),
+				'help'    => __( 'Play button and progress bar.', 'flowread' ),
+				'value'   => $opts['accent_color'],
+				'default' => '#0073aa',
+			]
+		);
+
+		UI::card_close();
+
+		UI::card_open( __( 'How to use', 'flowread' ), '', 'help' );
 		?>
-		<div class="flow-read-settings-wrap flowread-voicecraft-settings">
-			<div class="flow-read-heading">
-				<h2><?php esc_html_e( 'VoiceCraft – Text to Voice', 'flowread' ); ?></h2>
-				<p><?php esc_html_e( 'Configure server-side text-to-speech generation. Audio is saved as MP3 in your uploads folder and played back using a lightweight player. Powered by StreamElements (Amazon Polly voices — no API key required).', 'flowread' ); ?></p>
+		<ol class="fr-steps fr-steps--plain">
+			<li><span class="fr-steps__num">1</span><div><?php esc_html_e( 'Open a post of an enabled type and find the "FlowVoice – Generate Audio" panel in the sidebar.', 'flowread' ); ?></div></li>
+			<li><span class="fr-steps__num">2</span><div><?php esc_html_e( 'Pick a voice and click "Generate Audio". The MP3 is saved to your uploads folder.', 'flowread' ); ?></div></li>
+			<li><span class="fr-steps__num">3</span><div>
+				<?php
+				echo wp_kses(
+					sprintf(
+						/* translators: %s: shortcode */
+						__( 'The player appears automatically, or place it with the "FlowVoice Player" block or %s.', 'flowread' ),
+						'<code>[flowread_voice_player]</code>'
+					),
+					UI::inline_html()
+				);
+				?>
+			</div></li>
+		</ol>
+		<?php
+		UI::notice( __( 'Audio is generated by a third-party text-to-speech service. The post text is sent to that service when you click "Generate Audio".', 'flowread' ), 'warning' );
+		UI::card_close();
+	}
+
+	/**
+	 * Live preview panel.
+	 */
+	public function render_preview() {
+		UI::preview_open( __( 'Frontend player', 'flowread' ) );
+		?>
+		<div class="fr-mock-browser" data-fr-preview="voice_narrator">
+			<div class="fr-mock-browser__chrome"><span></span><span></span><span></span><em></em></div>
+			<div class="fr-mock-browser__page">
+				<div class="fr-mock-article">
+					<span class="fr-mock-title"></span>
+					<div class="fr-vn-slot" data-vn-before>
+						<div class="fr-vn-preview" data-vn-player>
+							<div class="fr-vn-preview__head"><?php UI::icon( 'voice', 16 ); ?><span data-vn-label></span></div>
+							<div class="fr-vn-preview__controls">
+								<span class="fr-vn-preview__play" aria-hidden="true"></span>
+								<div class="fr-vn-preview__bar"><span></span></div>
+								<span class="fr-vn-preview__time">1:24 / 4:30</span>
+							</div>
+						</div>
+					</div>
+					<?php UI::mock_lines( 6 ); ?>
+					<div class="fr-vn-slot" data-vn-after></div>
+					<p class="fr-vn-manual" data-vn-manual hidden><?php esc_html_e( 'Manual mode: place the block or shortcode where you want the player.', 'flowread' ); ?></p>
+				</div>
 			</div>
-
-			<form method="post" action="">
-				<?php wp_nonce_field( 'flowread_voicecraft_save', 'flowread_voicecraft_nonce' ); ?>
-
-				<!-- Post Types -->
-				<div class="setting-group flow-read-flex">
-					<div class="setting-group-field" style="width:100%;">
-						<label><?php esc_html_e( 'Apply to Post Types', 'flowread' ); ?></label>
-						<div class="checkbox-group">
-							<?php foreach ( $post_types as $pt ) :
-								if ( 'attachment' === $pt->name ) continue; ?>
-								<label>
-									<input type="checkbox"
-										name="flowread_voicecraft[post_types][]"
-										value="<?php echo esc_attr( $pt->name ); ?>"
-										<?php checked( in_array( $pt->name, (array) $opts['post_types'], true ) ); ?> />
-									<?php echo esc_html( $pt->label ); ?>
-								</label><br>
-							<?php endforeach; ?>
-						</div>
-						<p class="description"><?php esc_html_e( 'Shows the "Generate Audio" meta box in the editor for these post types and enables auto-injection of the player.', 'flowread' ); ?></p>
-					</div>
-				</div>
-
-				<!-- Language + Voice Gender -->
-				<div class="setting-group flow-read-flex">
-					<div class="setting-group-field" style="width:calc(50% - 8px);">
-						<label for="flowread_vc_language"><?php esc_html_e( 'Default Language', 'flowread' ); ?></label>
-						<select id="flowread_vc_language" name="flowread_voicecraft[language]">
-							<?php foreach ( $languages as $code => $label ) : ?>
-								<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $opts['language'], $code ); ?>>
-									<?php echo esc_html( $label ); ?>
-								</option>
-							<?php endforeach; ?>
-						</select>
-						<p class="description"><?php esc_html_e( 'Pre-selected language in the Generate Audio meta box.', 'flowread' ); ?></p>
-					</div>
-
-					<div class="setting-group-field" style="width:calc(50% - 8px);">
-						<label><?php esc_html_e( 'Default Voice Gender', 'flowread' ); ?></label>
-						<div style="margin-top:6px;">
-							<label style="display:inline-flex;align-items:center;gap:6px;margin-right:16px;font-weight:normal;">
-								<input type="radio" name="flowread_voicecraft[voice_gender]" value="female" <?php checked( $opts['voice_gender'], 'female' ); ?> />
-								<?php esc_html_e( 'Female', 'flowread' ); ?>
-							</label>
-							<label style="display:inline-flex;align-items:center;gap:6px;font-weight:normal;">
-								<input type="radio" name="flowread_voicecraft[voice_gender]" value="male" <?php checked( $opts['voice_gender'], 'male' ); ?> />
-								<?php esc_html_e( 'Male', 'flowread' ); ?>
-							</label>
-						</div>
-						<p class="description"><?php esc_html_e( 'Default voice gender pre-selected in the post editor.', 'flowread' ); ?></p>
-					</div>
-				</div>
-
-				<!-- Player Label + Position -->
-				<div class="setting-group flow-read-flex">
-					<div class="setting-group-field" style="width:calc(50% - 8px);">
-						<label for="flowread_vc_label"><?php esc_html_e( 'Player Label', 'flowread' ); ?></label>
-						<input type="text" id="flowread_vc_label"
-							name="flowread_voicecraft[player_label]"
-							value="<?php echo esc_attr( $opts['player_label'] ); ?>"
-							placeholder="Listen to this article" />
-						<p class="description"><?php esc_html_e( 'Heading text shown above the audio player on the frontend.', 'flowread' ); ?></p>
-					</div>
-
-					<div class="setting-group-field" style="width:calc(50% - 8px);">
-						<label for="flowread_vc_position"><?php esc_html_e( 'Auto-inject Position', 'flowread' ); ?></label>
-						<select id="flowread_vc_position" name="flowread_voicecraft[position]">
-							<?php foreach ( $positions as $val => $lbl ) : ?>
-								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $opts['position'], $val ); ?>>
-									<?php echo esc_html( $lbl ); ?>
-								</option>
-							<?php endforeach; ?>
-						</select>
-						<p class="description"><?php esc_html_e( 'Auto-injects the player on posts that have generated audio.', 'flowread' ); ?></p>
-					</div>
-				</div>
-
-				<!-- Accent Color -->
-				<div class="setting-group flow-read-flex">
-					<div class="setting-group-field" style="width:calc(33% - 16px);">
-						<label for="flowread_vc_accent"><?php esc_html_e( 'Player Accent Color', 'flowread' ); ?></label>
-						<input type="text" class="flowread-color-field" id="flowread_vc_accent"
-							name="flowread_voicecraft[accent_color]"
-							data-default-color="#0073aa"
-							value="<?php echo esc_attr( $opts['accent_color'] ); ?>" />
-						<p class="description"><?php esc_html_e( 'Color for the play button and progress bar.', 'flowread' ); ?></p>
-					</div>
-				</div>
-
-				<!-- Usage Info -->
-				<div class="setting-group flow-read-flex">
-					<div class="setting-group-field" style="width:100%;">
-						<label><?php esc_html_e( 'How to use', 'flowread' ); ?></label>
-						<ul style="margin-left:1.2em;list-style:disc;color:#646970;font-size:13px;line-height:2.2;">
-							<li><?php esc_html_e( 'Open any post of an enabled type and use the "FlowVoice – Generate Audio" sidebar panel to generate audio.', 'flowread' ); ?></li>
-							<li><?php esc_html_e( 'Select a voice, click "Generate Audio". The MP3 is saved to your uploads folder automatically.', 'flowread' ); ?></li>
-							<li><?php esc_html_e( 'Add the "FlowVoice Player" block (Media category) anywhere in your post content to display the player.', 'flowread' ); ?></li>
-							<li><?php printf( esc_html__( 'Or use the shortcode: %s', 'flowread' ), '<code>[flowread_voice_player]</code>' ); ?></li>
-							<li><?php esc_html_e( 'Set "Auto-inject Position" above to automatically show the player on all posts that have generated audio.', 'flowread' ); ?></li>
-						</ul>
-					</div>
-				</div>
-
-				<?php submit_button( __( 'Save Settings', 'flowread' ) ); ?>
-			</form>
 		</div>
 		<?php
-
-		return $content;
+		UI::preview_close();
 	}
 
 	// ── Save ──────────────────────────────────────────────────────────────────
 
-	private function save_settings(): void {
-		if ( ! isset( $_POST['flowread_voicecraft'] ) ) {
-			return;
-		}
-
-		$input  = $_POST['flowread_voicecraft']; // phpcs:ignore WordPress.Security.NonceVerification
-		$clean  = [];
+	/**
+	 * Save settings from the request.
+	 *
+	 * @param array $request Unslashed $_POST.
+	 */
+	public function save_settings( $request ): void {
+		$input  = isset( $request[ self::OPTION_KEY ] ) && is_array( $request[ self::OPTION_KEY ] ) ? $request[ self::OPTION_KEY ] : [];
+		$clean  = [ 'enabled' => self::is_enabled() ? 1 : 0 ];
 		$public = array_keys( get_post_types( [ 'public' => true ], 'names' ) );
 
 		$clean['post_types'] = isset( $input['post_types'] )
 			? array_values( array_intersect( array_map( 'sanitize_key', (array) $input['post_types'] ), $public ) )
 			: [];
 
-		$valid_langs = [ 'en', 'en-gb', 'en-au', 'fr', 'de', 'es', 'it', 'pt', 'pt-br', 'nl', 'pl', 'ru', 'ja', 'ko', 'zh-cn', 'ar', 'hi', 'tr', 'sv' ];
-		$clean['language'] = in_array( $input['language'] ?? '', $valid_langs, true )
+		$clean['language'] = array_key_exists( $input['language'] ?? '', self::languages() )
 			? sanitize_text_field( $input['language'] )
 			: 'en';
 
@@ -240,16 +340,15 @@ class VoiceNarrator {
 			? $input['voice_gender']
 			: 'female';
 
-		$player_label          = sanitize_text_field( wp_unslash( $input['player_label'] ?? '' ) );
+		$player_label          = sanitize_text_field( $input['player_label'] ?? '' );
 		$clean['player_label'] = $player_label ?: 'Listen to this article';
 
-		$clean['position'] = in_array( $input['position'] ?? '', [ 'before_content', 'after_content', 'manual' ], true )
+		$clean['position'] = array_key_exists( $input['position'] ?? '', self::positions() )
 			? $input['position']
 			: 'after_content';
 
-		$clean['accent_color'] = ! empty( $input['accent_color'] )
-			? sanitize_hex_color( wp_unslash( $input['accent_color'] ) ) ?? '#0073aa'
-			: '#0073aa';
+		$accent                = ! empty( $input['accent_color'] ) ? sanitize_hex_color( $input['accent_color'] ) : '';
+		$clean['accent_color'] = $accent ? $accent : '#0073aa';
 
 		update_option( self::OPTION_KEY, $clean );
 	}
@@ -264,23 +363,19 @@ class VoiceNarrator {
 	 * @return mixed
 	 */
 	public static function get_option( string $key = '' ) {
-		static $cache = null;
-
-		if ( null === $cache ) {
-			$defaults = [
-				'post_types'   => [ 'post' ],
-				'position'     => 'after_content',
-				'language'     => 'en',
-				'voice_gender' => 'female',
-				'player_label' => 'Listen to this article',
-				'accent_color' => '#0073aa',
-			];
-			$cache = array_merge( $defaults, (array) get_option( self::OPTION_KEY, [] ) );
-		}
+		$defaults = [
+			'post_types'   => [ 'post' ],
+			'position'     => 'after_content',
+			'language'     => 'en',
+			'voice_gender' => 'female',
+			'player_label' => 'Listen to this article',
+			'accent_color' => '#0073aa',
+		];
+		$options  = array_merge( $defaults, (array) get_option( self::OPTION_KEY, [] ) );
 
 		if ( $key ) {
-			return $cache[ $key ] ?? null;
+			return $options[ $key ] ?? null;
 		}
-		return $cache;
+		return $options;
 	}
 }
