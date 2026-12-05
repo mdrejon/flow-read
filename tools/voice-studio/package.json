@@ -1,0 +1,17 @@
+{
+  "name": "flowread-voice-studio",
+  "private": true,
+  "description": "Dev-only build for FlowRead's in-browser Studio Voice (Piper). Output goes to assets/voice-studio.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "@diffusionstudio/piper-wasm": "1.0.0",
+    "@mintplex-labs/piper-tts-web": "1.0.4",
+    "onnxruntime-web": "1.20.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

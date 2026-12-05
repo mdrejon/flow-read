@@ -1,6 +1,6 @@
 <?php
 /**
- * Frontend – auto-inject and shortcode rendering for the VoiceNarrator audio player.
+ * Frontend – player assets, auto-insert and shortcodes.
  *
  * @package FlowRead\Addons\VoiceNarrator
  */
@@ -14,45 +14,78 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Frontend {
 
 	/**
-	 * Enqueue the frontend player CSS + JS on eligible singular pages.
+	 * Register (not enqueue) player assets so shortcodes/blocks can load them anywhere.
 	 */
-	public function enqueue_assets(): void {
-		if ( ! $this->should_display() ) {
-			return;
-		}
-
-		wp_enqueue_style(
+	public function register_assets(): void {
+		wp_register_style(
 			'flowread-voice-player',
 			FLOWREAD_PLUGIN_URL . 'assets/app/css/voice-narrator-player.css',
 			[],
 			FLOWREAD_VERSION
 		);
 
-		wp_enqueue_script(
+		wp_register_script(
 			'flowread-voice-player',
 			FLOWREAD_PLUGIN_URL . 'assets/app/js/voice-narrator-player.js',
 			[],
 			FLOWREAD_VERSION,
 			true
 		);
+
+		$opts = VoiceNarrator::get_option();
+
+		wp_localize_script(
+			'flowread-voice-player',
+			'flowreadVoice',
+			[
+				'rest'     => esc_url_raw( rest_url( RestController::NS . '/voice/' ) ),
+				'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+				'remember' => ! empty( $opts['remember_position'] ),
+				'sticky'   => ! empty( $opts['sticky_player'] ),
+				'speeds'   => [ 0.75, 1, 1.25, 1.5, 2 ],
+				'i18n'     => [
+					'play'      => __( 'Play', 'flowread' ),
+					'pause'     => __( 'Pause', 'flowread' ),
+					'error'     => __( 'Audio could not be played. Please try again.', 'flowread' ),
+					'noVoice'   => __( 'Your device has no voice for this language.', 'flowread' ),
+					'noSpeech'  => __( 'Your browser cannot read text aloud.', 'flowread' ),
+					'close'     => __( 'Close player', 'flowread' ),
+					'nowPlaying' => __( 'Now playing', 'flowread' ),
+				],
+			]
+		);
 	}
 
 	/**
-	 * Register shortcodes — supports both the new name and the legacy name.
+	 * Enqueue on singular pages where the player will auto-insert.
+	 */
+	public function enqueue_assets(): void {
+		if ( ! $this->should_display() ) {
+			return;
+		}
+		$post = get_post();
+		if ( $post && ( Audio::get( $post->ID ) || 'device' === VoiceNarrator::get_option( 'fallback' ) ) ) {
+			wp_enqueue_style( 'flowread-voice-player' );
+			wp_enqueue_script( 'flowread-voice-player' );
+		}
+	}
+
+	/**
+	 * Register shortcodes — the current name and the legacy one.
 	 */
 	public function register_shortcode(): void {
 		add_shortcode( 'flowread_voice_player', [ $this, 'render_shortcode' ] );
-		add_shortcode( 'flowread_voicecraft',   [ $this, 'render_shortcode' ] ); // backward compat
+		add_shortcode( 'flowread_voicecraft', [ $this, 'render_shortcode' ] ); // Backward compat.
 	}
 
 	/**
-	 * Auto-inject the player before/after post content when audio is available.
+	 * Auto-insert the player before/after the post content.
 	 *
 	 * @param string $content Post content.
-	 * @return string Modified content.
+	 * @return string
 	 */
-	public function auto_inject( string $content ): string {
-		if ( ! $this->should_display() ) {
+	public function auto_inject( $content ) {
+		if ( ! $this->should_display() || ! in_the_loop() || ! is_main_query() ) {
 			return $content;
 		}
 
@@ -61,107 +94,58 @@ class Frontend {
 			return $content;
 		}
 
-		$audio_url = get_post_meta( get_the_ID(), VoiceNarrator::META_URL, true );
-		if ( ! $audio_url ) {
+		$post = get_post();
+		if ( ! $post ) {
 			return $content;
 		}
 
-		$player = $this->get_player_html( (string) $audio_url );
+		// Don't add a second player when the editor placed one manually.
+		if ( has_shortcode( $post->post_content, 'flowread_voice_player' ) || has_shortcode( $post->post_content, 'flowread_voicecraft' ) || has_block( 'flowread/voice-player', $post ) ) {
+			return $content;
+		}
 
-		return 'after_content' === $position
-			? $content . $player
-			: $player . $content;
+		$player = Player::render( $post );
+		if ( '' === $player ) {
+			return $content;
+		}
+
+		return 'before_content' === $position ? $player . $content : $content . $player;
 	}
 
 	/**
-	 * Shortcode handler – renders the player if audio exists for the current post.
+	 * [flowread_voice_player skin="bar" label="Listen"]
 	 *
-	 * @param array|string $atts Shortcode attributes (unused).
-	 * @return string HTML or empty string.
+	 * @param array|string $atts Attributes.
+	 * @return string
 	 */
 	public function render_shortcode( $atts = [] ): string {
 		if ( ! VoiceNarrator::is_enabled() ) {
 			return '';
 		}
 
-		$audio_url = get_post_meta( get_the_ID(), VoiceNarrator::META_URL, true );
-		if ( ! $audio_url ) {
+		$atts = shortcode_atts( [ 'skin' => '', 'label' => '' ], (array) $atts, 'flowread_voice_player' );
+		$post = get_post();
+		if ( ! $post ) {
 			return '';
 		}
 
-		// Enqueue assets here in case this shortcode appears outside an enqueued page
-		wp_enqueue_style(
-			'flowread-voice-player',
-			FLOWREAD_PLUGIN_URL . 'assets/app/css/voice-narrator-player.css',
-			[],
-			FLOWREAD_VERSION
-		);
-		wp_enqueue_script(
-			'flowread-voice-player',
-			FLOWREAD_PLUGIN_URL . 'assets/app/js/voice-narrator-player.js',
-			[],
-			FLOWREAD_VERSION,
-			true
-		);
-
-		return $this->get_player_html( (string) $audio_url );
+		$html = Player::render( $post, [ 'skin' => sanitize_key( $atts['skin'] ), 'label' => sanitize_text_field( $atts['label'] ) ] );
+		if ( '' !== $html ) {
+			wp_enqueue_style( 'flowread-voice-player' );
+			wp_enqueue_script( 'flowread-voice-player' );
+		}
+		return $html;
 	}
 
-	// ── Private ───────────────────────────────────────────────────────────────
-
 	/**
-	 * True when the current request is a singular post of an enabled post type.
+	 * True on a singular post of an enabled post type with the addon on.
 	 */
 	private function should_display(): bool {
-		if ( ! VoiceNarrator::is_enabled() || ! is_singular() ) {
+		if ( ! VoiceNarrator::is_enabled() || is_admin() || is_feed() || ! is_singular() ) {
 			return false;
 		}
 
 		$post_types = (array) VoiceNarrator::get_option( 'post_types' );
 		return ! empty( $post_types ) && is_singular( $post_types );
-	}
-
-	/**
-	 * Build the HTML5 audio player markup.
-	 *
-	 * @param string $audio_url URL to the generated MP3.
-	 * @return string HTML.
-	 */
-	private function get_player_html( string $audio_url ): string {
-		$opts   = VoiceNarrator::get_option();
-		$label  = esc_html( $opts['player_label'] ?: __( 'Listen to this article', 'flowread' ) );
-		$accent = esc_attr( $opts['accent_color'] ?: '#0073aa' );
-
-		ob_start();
-		?>
-		<div class="flowread-vn-player flowread-vn-player--minimal" style="--flowread-vn-accent:<?php echo $accent; ?>">
-			<div class="flowread-vn-player__header">
-				<span class="flowread-vn-player__icon" aria-hidden="true">&#127897;</span>
-				<span class="flowread-vn-player__label"><?php echo $label; ?></span>
-			</div>
-			<div class="flowread-vn-player__controls">
-				<button class="flowread-vn-play-btn" type="button"
-					aria-label="<?php esc_attr_e( 'Play / Pause', 'flowread' ); ?>">
-					<span class="flowread-vn-icon-play" aria-hidden="true">&#9654;</span>
-					<span class="flowread-vn-icon-pause" aria-hidden="true" style="display:none">&#9646;&#9646;</span>
-				</button>
-				<div class="flowread-vn-progress-wrap">
-					<div class="flowread-vn-progress-bar"
-						role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-						<div class="flowread-vn-progress-fill"></div>
-					</div>
-					<div class="flowread-vn-time-wrap">
-						<span class="flowread-vn-time-current">0:00</span>
-						<span class="flowread-vn-time-sep"> / </span>
-						<span class="flowread-vn-time-total">&#8211;:&#8211;&#8211;</span>
-					</div>
-				</div>
-			</div>
-			<audio class="flowread-vn-audio-source"
-				src="<?php echo esc_url( $audio_url ); ?>"
-				preload="metadata"></audio>
-		</div>
-		<?php
-		return ob_get_clean();
 	}
 }

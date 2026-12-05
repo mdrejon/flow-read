@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- FlowRead banner A — "Luminous Margin" (dark editorial).
+     Designed at 772×250 CSS px. Render at device scale 2 for banner-1544x500.png, 1 for banner-772x250.png.
+     Edit the text in the .brand block below. Fonts: Fraunces + Plus Jakarta Sans (OFL), loaded from ./fonts. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-400-italic.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2);font-weight:700}
+html,body{margin:0;padding:0}
+.b{position:relative;width:772px;height:250px;overflow:hidden;
+  background:
+    radial-gradient(420px 300px at 76% 46%, rgba(79,70,229,.50), rgba(79,70,229,0) 70%),
+    radial-gradient(360px 220px at 4% 0%, rgba(124,58,237,.28), rgba(124,58,237,0) 70%),
+    linear-gradient(118deg,#16133F 0%,#1E1B4B 42%,#271A63 100%);}
+.grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay}
+.art{position:absolute;inset:0}
+.brand{position:absolute;left:40px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:360px}
+.row{display:flex;align-items:center;gap:14px}
+.row svg{width:46px;height:46px;border-radius:12px;box-shadow:0 6px 18px rgba(8,6,40,.45),0 0 0 1px rgba(255,255,255,.08)}
+.wm{font-family:"Fraunces";font-weight:400;font-size:60px;line-height:1;letter-spacing:-1.2px;color:#F5F6FF;
+  font-variation-settings:"opsz" 72}
+.wm i{font-style:italic;color:#A5B4FC;letter-spacing:-.6px}
+.tag{margin-top:16px;font-family:"Jakarta";font-weight:600;font-size:19px;letter-spacing:-.1px;color:#E0E7FF}
+.tag span{color:#5EEAD4}
+.feat{margin-top:16px;display:flex;gap:11px;white-space:nowrap;font-family:"Jakarta";font-weight:700;font-size:9.5px;letter-spacing:.55px;text-transform:uppercase;color:#A5B4FC}
+.feat b{font-weight:700;display:flex;align-items:center;gap:6px}
+.feat b:before{content:"";width:5px;height:5px;border-radius:50%;background:#5EEAD4;box-shadow:0 0 6px #5EEAD4}
+</style></head><body>
+<div class="b" id="b">
+  <svg class="grain" width="772" height="250"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+  <svg class="art" id="art" width="772" height="250" viewBox="0 0 772 250"></svg>
+  <div class="brand">
+    <div class="row">
+      <svg viewBox="0 0 256 256" id="ico"></svg>
+      <div class="wm">Flow<i>Read</i></div>
+    </div>
+    <div class="tag">Read it. Hear it. <span>Finish it.</span></div>
+    <div class="feat"><b>Progress bar</b><b>Read time</b><b>Word counter</b><b>Voice narrator</b></div>
+  </div>
+</div>
+<script>
+const ICON = `ICON_SVG_INNER`;
+document.getElementById('ico').innerHTML = ICON;
+
+// helpers
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+// A paragraph whose last line flows out into a voice wave.
+// t: 0..1 intro progress (1 = still frame).  ph: wave phase (animation).
+function render(t=1, ph=0){
+  const X0=476, lines=[      // [y, length] — ragged like real type
+    [66,236],[86,256],[106,208],[126,248],[146,176]];
+  const read = 0.66*ease(clamp(t));          // how much of the paragraph has been "read" (matches top bar)
+  const wv   = ease(clamp((t-.15)/.85));     // how far the wave has travelled
+  let s=`<defs>
+    <linearGradient id="m" gradientUnits="userSpaceOnUse" x1="${X0}" y1="0" x2="772" y2="0">
+      <stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="#67E8F9"/></linearGradient>
+    <linearGradient id="pf" x1="0" x2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset=".55" stop-color="#5EEAD4"/><stop offset="1" stop-color="#67E8F9"/></linearGradient>
+    <filter id="g" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".12" stop-color="#fff" stop-opacity="1"/></linearGradient>
+  </defs>`;
+  // reading progress bar along the very top
+  const pw = 772*(0.04+0.62*ease(clamp(t)));
+  s+=`<rect x="0" y="0" width="772" height="3" fill="#fff" opacity=".07"/>`;
+  s+=`<rect x="0" y="0" width="${pw}" height="3" fill="url(#pf)"/>`;
+  s+=`<rect x="${pw-60}" y="-2" width="60" height="7" fill="#5EEAD4" opacity=".55" filter="url(#g2)"/>`;
+  // kicker: read time, set like a magazine dek
+  s+=`<text x="${X0}" y="44" font-family="Jakarta" font-weight="700" font-size="9.5" letter-spacing="1.6" fill="#5EEAD4" opacity="${clamp(t*3)}">6 MIN READ</text>`;
+  s+=`<text x="${X0+76}" y="44" font-family="Jakarta" font-weight="600" font-size="9.5" letter-spacing="1.6" fill="#A5B4FC" opacity="${clamp(t*3)*.8}">·  1,240 WORDS</text>`;
+  // paragraph
+  lines.forEach(([y,len],i)=>{
+    const done = clamp(read*lines.length - i);           // 0..1 this line read
+    s+=`<line x1="${X0}" y1="${y}" x2="${X0+len}" y2="${y}" stroke="#A5B4FC" stroke-opacity=".20" stroke-width="7" stroke-linecap="round"/>`;
+    if(done>0) s+=`<line x1="${X0}" y1="${y}" x2="${X0+len*done}" y2="${y}" stroke="#E0E7FF" stroke-opacity=".78" stroke-width="7" stroke-linecap="round"/>`;
+  });
+  // the flowing line: starts as text, becomes the voice
+  const Y=176, xs=X0, xw=X0+80, xe=xs+ (812-xs)*wv;
+  let d=`M${xs},${Y} L${Math.min(xw,xe)},${Y}`;
+  for(let x=xw; x<=xe; x+=2){
+    const u=(x-xw)/(812-xw);
+    const sm=Math.min(1,u/.22), env=sm*sm*(3-2*sm)*(1-.5*u);
+    const y=Y-20*env*Math.sin((x-xw)/13 - ph);
+    d+=` L${x.toFixed(1)},${y.toFixed(2)}`;
+  }
+  s+=`<path d="${d}" fill="none" stroke="#5EEAD4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#g)"/>`;
+  s+=`<path d="${d}" fill="none" stroke="url(#m)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // playhead where reading turns into listening
+  const pa=clamp((xe-xw+14)/28);
+  s+=`<g opacity="${pa}" transform="translate(${xw},${Y})">
+        <circle r="14" fill="#1E1B4B" stroke="url(#m)" stroke-width="2"/>
+        <path d="M-3.5,-6 L6,0 L-3.5,6 Z" fill="#5EEAD4"/></g>`;
+  // small time label under the wave
+  s+=`<text x="${xw+24}" y="${Y+34}" font-family="Jakarta" font-weight="600" font-size="9.5" letter-spacing="1.2" fill="#A5B4FC" opacity="${pa*.85}">LISTEN  ·  1×</text>`;
+  document.getElementById('art').innerHTML=s;
+}
+render(1, 0.6);
+</script>
+</body></html>

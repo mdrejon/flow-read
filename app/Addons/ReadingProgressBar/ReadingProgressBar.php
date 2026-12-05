@@ -152,7 +152,7 @@ class ReadingProgressBar {
 		$height           = max( 1, absint( $options['height'] ) );
 		$background_color = sanitize_hex_color( $options['background_color'] ) ? $options['background_color'] : '#f0f0f0';
 		$primary_color    = sanitize_hex_color( $options['primary_color'] ) ? $options['primary_color'] : '#007cba';
-		$secondary_color  = sanitize_hex_color( $options['secondary_color'] ) ? $options['secondary_color'] : '#72aee6';
+		$secondary_color  = sanitize_hex_color( $options['secondary_color'] ) ? $options['secondary_color'] : '#442334'; // 1.0.x fallback, kept for visual parity.
 
 		$bar_style = sprintf( 'height: %dpx; background-color: %s;', $height, $background_color );
 

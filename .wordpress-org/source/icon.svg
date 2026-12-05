@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7068ff"/>
+      <stop offset="0.5" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.22" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#5eead4"/>
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e8ff"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e8ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1e1b4b" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <rect width="256" height="256" fill="url(#glow)"/>
+
+  <!-- reading-progress ring -->
+  <circle cx="128" cy="128" r="90" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="13"/>
+  <circle cx="128" cy="128" r="90" fill="none" stroke="url(#arc)" stroke-width="13" stroke-linecap="round"
+          stroke-dasharray="424 1000" transform="rotate(-90 128 128)"/>
+  <circle cx="38" cy="128" r="12" fill="#5eead4"/>
+  <circle cx="38" cy="128" r="5" fill="#ffffff"/>
+
+  <g transform="translate(128 132) scale(1.13) translate(-128 -132)">
+  <!-- open book -->
+  <g filter="url(#shadow)">
+    <path d="M128 98 C110 86 82 84 62 90 L62 164 C82 158 110 160 128 174 Z" fill="url(#pageL)"/>
+    <path d="M128 98 C146 86 174 84 194 90 L194 164 C174 158 146 160 128 174 Z" fill="url(#pageR)"/>
+  </g>
+  <path d="M128 100 L128 172" stroke="#c7cbf5" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- text lines (read) -->
+  <g stroke="#4f46e5" stroke-width="6.5" stroke-linecap="round" fill="none">
+    <line x1="76" y1="108" x2="114" y2="110"/>
+    <line x1="76" y1="124" x2="114" y2="126"/>
+    <line x1="76" y1="140" x2="114" y2="142"/>
+    <line x1="76" y1="156" x2="98" y2="157" stroke-opacity="0.4"/>
+  </g>
+
+  <!-- audio bars (listen) -->
+  <g stroke="#7c3aed" stroke-width="7" stroke-linecap="round">
+    <line x1="146" y1="125" x2="146" y2="141"/>
+    <line x1="159" y1="113" x2="159" y2="153"/>
+    <line x1="172" y1="119" x2="172" y2="147"/>
+    <line x1="184" y1="128" x2="184" y2="138" stroke-opacity="0.5"/>
+  </g>
+  </g>
+</svg>

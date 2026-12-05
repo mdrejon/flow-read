@@ -1,0 +1,256 @@
+/* FlowRead – Voice Narrator: editor panel + posts list column */
+
+.frvn-panel {
+	display: grid;
+	gap: 14px;
+	font-size: 13px;
+}
+
+.frvn-panel__status {
+	padding: 12px;
+	background: #f0f6ee;
+	border: 1px solid #c6e1c6;
+	border-radius: 8px;
+}
+
+.frvn-panel__status.is-outdated {
+	background: #fff8e5;
+	border-color: #f0c33c;
+}
+
+.frvn-panel__status-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.frvn-panel__status strong {
+	display: block;
+	font-size: 13px;
+	color: #1e1e1e;
+}
+
+.frvn-panel__status span {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	color: #50575e;
+}
+
+.frvn-panel__play {
+	position: relative;
+	flex-shrink: 0;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	cursor: pointer;
+	background: var(--wp-admin-theme-color, #3858e9);
+	border: 0;
+	border-radius: 50%;
+}
+
+.frvn-panel__play::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 55%;
+	border-top: 6px solid transparent;
+	border-bottom: 6px solid transparent;
+	border-left: 10px solid #fff;
+	transform: translate(-50%, -50%);
+}
+
+.frvn-panel__play.is-playing::after {
+	left: 50%;
+	width: 10px;
+	height: 12px;
+	border: 0;
+	border-right: 3px solid #fff;
+	border-left: 3px solid #fff;
+}
+
+.frvn-panel__warn {
+	margin: 10px 0 0;
+	font-size: 12px;
+	color: #7a5200;
+}
+
+.frvn-panel__muted {
+	margin: 0;
+	font-size: 12px;
+	color: #757575;
+}
+
+.frvn-panel__field {
+	display: grid;
+	gap: 6px;
+}
+
+.frvn-panel__label {
+	font-size: 11px;
+	font-weight: 500;
+	text-transform: uppercase;
+	color: #1e1e1e;
+}
+
+.frvn-panel__segmented {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	padding: 3px;
+	background: #f0f0f0;
+	border-radius: 6px;
+}
+
+.frvn-panel__segmented button {
+	padding: 7px 8px;
+	font-size: 13px;
+	font-weight: 500;
+	color: #50575e;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 4px;
+}
+
+.frvn-panel__segmented button.is-active {
+	color: #1e1e1e;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.frvn-panel__segmented button:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+}
+
+.frvn-panel__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.frvn-panel__progress p {
+	margin: 6px 0 8px;
+	font-size: 12px;
+	color: #50575e;
+}
+
+.frvn-panel__bar {
+	height: 6px;
+	overflow: hidden;
+	background: #e0e0e0;
+	border-radius: 999px;
+}
+
+.frvn-panel__bar span {
+	display: block;
+	height: 100%;
+	background: var(--wp-admin-theme-color, #3858e9);
+	transition: width 0.3s ease;
+}
+
+.frvn-panel__device {
+	padding: 10px 12px;
+	background: #f6f7f7;
+	border-radius: 8px;
+}
+
+.frvn-panel__device p {
+	margin: 0 0 8px;
+}
+
+.frvn-panel__link {
+	font-size: 12px;
+}
+
+/* Posts list column ---------------------------------------------------------- */
+.fixed .column-flowread_listen {
+	width: 92px;
+}
+
+.frvn-col-head {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.frvn-col-head .frvn-svg {
+	width: 16px;
+	height: 16px;
+}
+
+.frvn-list-play {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px 3px 3px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: #1d2327;
+	cursor: pointer;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 999px;
+}
+
+.frvn-list-play:hover {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.frvn-list-play__icon {
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	color: #fff;
+	background: var(--wp-admin-theme-color, #2271b1);
+	border-radius: 50%;
+}
+
+.frvn-list-play__icon .frvn-svg {
+	width: 12px;
+	height: 12px;
+	margin-left: 1px;
+}
+
+.frvn-list-play.is-playing .frvn-list-play__icon .frvn-svg {
+	display: none;
+}
+
+.frvn-list-play.is-playing .frvn-list-play__icon::after {
+	content: "";
+	width: 8px;
+	height: 9px;
+	border-right: 3px solid #fff;
+	border-left: 3px solid #fff;
+	box-sizing: border-box;
+}
+
+.frvn-list-play.is-loading .frvn-list-play__icon {
+	opacity: 0.6;
+}
+
+.frvn-list-play.is-outdated {
+	border-color: #f0c33c;
+}
+
+.frvn-list-play__warn {
+	display: grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	font-size: 11px;
+	font-weight: 700;
+	color: #fff;
+	background: #dba617;
+	border-radius: 50%;
+}
+
+.frvn-list-device {
+	font-size: 12px;
+	color: #50575e;
+}
+
+.frvn-list-none {
+	color: #a7aaad;
+}

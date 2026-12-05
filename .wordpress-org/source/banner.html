@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+:root{
+  --ink:#1e1b4b; --indigo:#4f46e5; --violet:#7c3aed; --mint:#5eead4; --sky:#67e8f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:772px;height:250px;overflow:hidden}
+body{
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  position:relative;color:#fff;
+  background:
+    radial-gradient(420px 260px at 88% -10%, rgba(94,234,212,.35), transparent 70%),
+    radial-gradient(380px 300px at -5% 120%, rgba(124,58,237,.65), transparent 70%),
+    radial-gradient(300px 220px at 45% 40%, rgba(99,102,241,.35), transparent 70%),
+    linear-gradient(120deg,#1e1b4b 0%,#312e81 48%,#3b1f8f 100%);
+}
+/* subtle dot grid + flowing lines */
+.dots{position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.10) 1px, transparent 1.2px);
+  background-size:14px 14px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);
+          mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);
+  opacity:.55}
+.flow{position:absolute;inset:0}
+
+/* left column */
+.left{position:absolute;left:40px;top:0;bottom:0;width:440px;display:flex;flex-direction:column;justify-content:center}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:58px;height:58px;border-radius:15px;box-shadow:0 10px 24px rgba(10,8,40,.45),0 0 0 1px rgba(255,255,255,.14)}
+.word{font-weight:800;font-size:44px;letter-spacing:-1.4px;line-height:1}
+.word span{background:linear-gradient(90deg,#a5f3fc,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin-top:14px;font-size:17.5px;font-weight:600;line-height:1.3;color:#e0e7ff;letter-spacing:-.2px}
+.tag b{color:#fff;font-weight:800}
+.chips{display:flex;flex-wrap:nowrap;gap:5px;margin-top:17px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 8px 5px 6px;border-radius:999px;white-space:nowrap;
+  font-size:10px;font-weight:700;color:#eef2ff;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(4px)}
+.chip i{width:13px;height:13px;display:inline-grid;place-items:center}
+.chip svg{width:13px;height:13px}
+
+/* right: article mock */
+.stage{position:absolute;right:30px;top:26px;width:270px;height:200px}
+.card{position:absolute;left:0;top:10px;width:250px;height:184px;border-radius:16px;background:#fff;
+  box-shadow:0 24px 50px rgba(8,6,35,.55),0 0 0 1px rgba(255,255,255,.4);overflow:hidden;color:#101828}
+.pbar{height:5px;background:#eef0ff}
+.pbar div{height:100%;width:64%;background:linear-gradient(90deg,#4f46e5,#7c3aed 60%,#5eead4);border-radius:0 3px 3px 0}
+.card .in{padding:13px 16px 0}
+.meta{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;color:#4338ca;background:#eef0ff;padding:3px 7px;border-radius:999px}
+.pill svg{width:10px;height:10px}
+.pill.g{color:#0b7a3b;background:#e8f7ee}
+.title{margin-top:9px;font-size:14px;font-weight:800;letter-spacing:-.3px;line-height:1.2;color:#101828}
+.lines{margin-top:9px;display:grid;gap:6px}
+.lines span{display:block;height:5px;border-radius:3px;background:#e4e7f0}
+.lines span.hl{background:linear-gradient(90deg,#c7d2fe,#e4e7f0)}
+.player{position:absolute;left:12px;right:12px;bottom:11px;height:38px;border-radius:12px;
+  background:linear-gradient(120deg,#4f46e5,#6d28d9);display:flex;align-items:center;gap:9px;padding:0 10px 0 6px;
+  box-shadow:0 8px 18px rgba(79,70,229,.35)}
+.play{width:27px;height:27px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.play svg{width:11px;height:11px;margin-left:2px}
+.wave{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;gap:2.2px;height:22px}
+.wave b{display:block;width:2.6px;border-radius:2px;background:rgba(255,255,255,.95)}
+.wave b.off{background:rgba(255,255,255,.35)}
+.spd{flex:none;font-size:9.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.18);padding:3px 6px;border-radius:6px}
+
+/* floating badges */
+.float{position:absolute;border-radius:12px;background:rgba(255,255,255,.97);color:#101828;
+  box-shadow:0 14px 30px rgba(8,6,35,.45);display:flex;align-items:center;gap:8px;padding:7px 10px 7px 7px}
+.float .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.float .ic svg{width:14px;height:14px}
+.float small{display:block;font-size:8.5px;font-weight:600;color:#667085;line-height:1.1}
+.float strong{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.2px;line-height:1.15}
+.f1{right:-16px;top:-4px}
+.f1 .ic{background:#e6fffa;color:#0d9488}
+.f2{right:-22px;top:96px}
+.f2 .ic{background:#f3e8ff;color:#7c3aed}
+</style></head>
+<body>
+<div class="dots"></div>
+<svg class="flow" viewBox="0 0 772 250" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#5eead4" stop-opacity="0"/><stop offset=".5" stop-color="#5eead4" stop-opacity=".35"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>
+  <path d="M-20 210 C 140 160, 260 250, 420 200 S 640 120, 800 150" fill="none" stroke="url(#lg)" stroke-width="1.5"/>
+  <path d="M-20 228 C 160 180, 280 262, 440 216 S 650 140, 800 172" fill="none" stroke="url(#lg)" stroke-width="1" opacity=".7"/>
+</svg>
+
+<div class="left">
+  <div class="brand">
+    <img src="icon.svg" alt="">
+    <div class="word">Flow<span>Read</span></div>
+  </div>
+  <div class="tag">The <b>all-in-one reading toolkit</b> for WordPress.<br>Read it. Hear it. Finish it.</div>
+  <div class="chips">
+    <span class="chip"><i><svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round"><path d="M3 12h18"/><path d="M3 12h11" stroke="#fff"/></svg></i>Progress Bar</span>
+    <span class="chip"><i><svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/></svg></i>Read Time</span>
+    <span class="chip"><i><svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h9"/></svg></i>Word Counter</span>
+    <span class="chip"><i><svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round"><path d="M6 10v4M10 7v10M14 9v6M18 11v2"/></svg></i>Voice Narrator</span>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="card">
+    <div class="pbar"><div></div></div>
+    <div class="in">
+      <div class="meta">
+        <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+        <span class="pill g">64% read</span>
+      </div>
+      <div class="title">Designing calm, readable<br>long-form articles</div>
+      <div class="lines">
+        <span style="width:100%"></span>
+        <span class="hl" style="width:92%"></span>
+        <span style="width:74%"></span>
+      </div>
+    </div>
+    <div class="player">
+      <div class="play"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.5 6z" fill="#4f46e5"/></svg></div>
+      <div class="wave" id="wave"></div>
+      <span class="spd">1.25×</span>
+    </div>
+  </div>
+
+  <div class="float f1">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <div><small>Word count</small><strong>1,248 words</strong></div>
+  </div>
+  <div class="float f2">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 10v4M7 6v12M11 9v6M15 4v16M19 10v4"/></svg></div>
+    <div><small>AI voice · free</small><strong>Listen</strong></div>
+  </div>
+</div>
+
+<script>
+  // deterministic waveform
+  var h=[6,10,15,9,18,13,20,11,16,8,14,19,10,6,12,17,9,14,7,11,16,10,6,13,9,5];
+  var w=document.getElementById('wave');
+  h.forEach(function(v,i){var b=document.createElement('b');b.style.height=v+'px';if(i>15)b.className='off';w.appendChild(b);});
+</script>
+</body></html>

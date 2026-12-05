@@ -25,6 +25,12 @@ Adds a reading progress bar and estimated article read time to improve engagemen
 🔢 **Dynamic Word Counter**
 - Real-time word counting for admin editor and frontend fields, with min/max limits, progress bar, floating or inline display, and full UI customisation.
 
+🎧 **Voice Narrator (free AI narration)**
+- Generate natural male or female narration in the editor with free open-source voices that run in your browser: no API key, no subscription.
+- Studio voices for English, Spanish, French, German, Polish, Dutch and Portuguese; every other language (Bengali, Hindi, Arabic and more) is read by the reader's device voice.
+- Audio is generated once, stored encrypted on your site and reused everywhere; playback only through short-lived signed links, with no download button.
+- Customisable player (Card, Minimal, Bar, Pill), speed control, ±10 s skip, mini player while scrolling, resume where you stopped, "Listen" column in the posts list.
+
 ### Why FlowRead?
 
 1. **Boost User Engagement** – Reading progress bars keep visitors engaged by showing content depth
@@ -125,6 +131,15 @@ Simply don't select any post types in the settings, and the features won't displ
 
 For support, feature requests, or bug reports, please visit:
 
+== External services ==
+
+**Hugging Face (voice models for Voice Narrator)**
+When an editor generates audio or plays a sample in the Voice Narrator settings, the editor's browser downloads the selected open-source Piper voice model (a `.onnx` file and its `.json` settings) from `https://huggingface.co/rhasspy/piper-voices`. The model is cached in that browser.
+No post text, personal data or site data is sent: the download is a plain file request. Readers never contact Hugging Face; they stream the audio stored on your own site.
+Hugging Face terms: https://huggingface.co/terms-of-service, privacy: https://huggingface.co/privacy.
+
+All speech synthesis happens inside the editor's browser. FlowRead does not send post content to any text-to-speech service.
+
 == Privacy Policy ==
 
 FlowRead - Smart Reading Experience for Websites uses [Appsero](https://appsero.com) SDK to collect some telemetry data upon user's confirmation. This helps us to troubleshoot problems faster and make product improvements.
@@ -152,6 +167,8 @@ See the license file included with the plugin for full details.
 - Developed by Sydur Rahman
 - Built for WordPress community
 - Admin colour picker: [Coloris](https://github.com/mdbassit/Coloris) by Momo Bassit, MIT License (bundled in `assets/vendor/coloris`)
+- Voice Narrator runtime (bundled in `assets/voice-studio`, source and build script in `tools/voice-studio` of the repository): Piper (MIT), ONNX Runtime Web (MIT), piper-wasm phonemizer (MIT, includes eSpeak NG data, GPL-3.0), lamejs MP3 encoder (LGPL-3.0). See `assets/voice-studio/THIRD-PARTY-LICENSES.txt`.
+- Voice models: open-source Piper voices whose dataset licences allow commercial use (CC0, public domain, CC BY, CC BY-SA). Each voice and its licence is listed in `app/Addons/VoiceNarrator/LanguageRegistry.php`.
 - Following WordPress coding standards and best practices
 
 == SEO Keywords ==

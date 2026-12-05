@@ -2,12 +2,18 @@
 /**
  * FlowRead – Dynamic Word Counter (Frontend)
  *
- * Attaches to CSS selectors configured in the plugin settings.
+ * Attaches to CSS selectors configured in the plugin settings. A selector
+ * may point at either:
+ *   - a form field (textarea / input / contenteditable) → live count of what
+ *     the visitor types, with the min/max submit guard; or
+ *   - any other element (e.g. `.entry-content`, `main.prose`, `article`) →
+ *     count of that element's text content, with min/max status only.
+ * Selectors that match nothing on the page are skipped silently.
  *
  * Display modes:
- *   inline   → counter inserted directly after the textarea (below it)
- *   floating → counter badge anchored inside a wrapper around the textarea,
- *              positioned at the configured corner (position: absolute)
+ *   inline   → counter inserted directly after the field / content element
+ *   floating → field:   badge anchored to a corner of the field (absolute)
+ *              content: badge fixed to the chosen screen corner
  */
 ( function ( $ ) {
 	'use strict';
@@ -133,6 +139,45 @@
 		}
 	}
 
+	// ─── Element type helpers ─────────────────────────────────────────────────
+
+	function isFormField( $el ) {
+		return $el.is( 'textarea, input, [contenteditable=""], [contenteditable="true"]' );
+	}
+
+	function readField( $field ) {
+		return $field.is( 'textarea, input' ) ? $field.val() : $field.text();
+	}
+
+	/**
+	 * Visible text of a content element. Script/style nodes and FlowRead
+	 * widgets rendered inside the content (counter, read time, voice player)
+	 * are left out so they don't inflate the count.
+	 */
+	function readContent( $el ) {
+		var $clone = $el.clone();
+		$clone.find( 'script, style, noscript, template, .flowread-dwc-wrap, .flowread-article-read-time, .frvn' ).remove();
+		// Keep block boundaries as word boundaries ("end.</p><p>Next" → 2 words).
+		$clone.find( 'p, div, li, h1, h2, h3, h4, h5, h6, br, td, th, blockquote, figcaption, pre' ).after( ' ' );
+		return $clone.text();
+	}
+
+	// ─── Per-content init (non-form elements) ─────────────────────────────────
+
+	function initContent( $el, id ) {
+		var mode   = cfg.displayMode || 'inline';
+		var posKey = cfg.floatingPos || 'bottom-right';
+
+		if ( 'floating' === mode ) {
+			// position: fixed in the chosen screen corner (CSS default for floating).
+			$( 'body' ).append( buildUI( id, 'floating', posKey ) );
+		} else {
+			$el.after( buildUI( id, 'inline', '' ) );
+		}
+
+		updateUI( $( '#flowread-dwc-fe-' + id ), countWords( readContent( $el ) ) );
+	}
+
 	// ─── Per-field init ───────────────────────────────────────────────────────
 
 	function initField( $field, id ) {
@@ -163,7 +208,7 @@
 
 		// Live count on every keystroke / paste
 		$field.on( 'input keyup', function () {
-			updateUI( $uiWrap, countWords( $( this ).val() ) );
+			updateUI( $uiWrap, countWords( readField( $( this ) ) ) );
 		} );
 
 		// Submission guard
@@ -171,7 +216,7 @@
 			var $form = $field.closest( 'form' );
 			if ( $form.length ) {
 				$form.on( 'submit.flowreadDWC', function ( e ) {
-					if ( 'ok' !== getStatus( countWords( $field.val() ) ) ) {
+					if ( 'ok' !== getStatus( countWords( readField( $field ) ) ) ) {
 						e.preventDefault();
 						// eslint-disable-next-line no-alert
 						window.alert( cfg.i18n.submitError );
@@ -183,24 +228,59 @@
 		}
 
 		// Initial count on page load
-		updateUI( $uiWrap, countWords( $field.val() ) );
+		updateUI( $uiWrap, countWords( readField( $field ) ) );
 	}
 
 	// ─── Boot ─────────────────────────────────────────────────────────────────
 
 	$( function () {
-		if ( ! cfg.selectors ) {
-			return;
+		var contentFloatingUsed = false;
+
+		function attach( $el, id ) {
+			// Never attach twice to one element (overlapping selectors).
+			if ( ! $el.length || $el.data( 'flowreadDwc' ) ) {
+				return;
+			}
+			$el.data( 'flowreadDwc', true );
+
+			if ( isFormField( $el ) ) {
+				initField( $el, id );
+				return;
+			}
+
+			// Only one screen-corner badge for content; several fixed
+			// badges in the same corner would stack on top of each other.
+			if ( 'floating' === cfg.displayMode ) {
+				if ( contentFloatingUsed ) {
+					return;
+				}
+				contentFloatingUsed = true;
+			}
+			initContent( $el, id );
 		}
 
-		var selectors = cfg.selectors
+		// 1) Post content (theme-independent). PHP appends an empty anchor to
+		//    the end of the_content(); its parent is the content container.
+		if ( cfg.contentAnchor ) {
+			attach( $( '.flowread-dwc-content-anchor' ).first().parent(), 'content' );
+		}
+
+		// 2) Custom CSS selectors (form fields or other elements).
+		var selectors = ( cfg.selectors || '' )
 			.split( ',' )
 			.map( function ( s ) { return s.trim(); } )
 			.filter( Boolean );
 
 		selectors.forEach( function ( selector, si ) {
-			$( selector ).each( function ( fi ) {
-				initField( $( this ), si + '-' + fi );
+			var $matches;
+			try {
+				$matches = $( selector );
+			} catch ( err ) {
+				return; // Invalid selector → skip it, keep the others working.
+			}
+
+			$matches.each( function ( fi ) {
+				attach( $( this ), si + '-' + fi );
 			} );
 		} );
 	} );

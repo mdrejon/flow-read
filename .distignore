@@ -1,0 +1,13 @@
+# Files and folders excluded from the release zip / WordPress.org SVN.
+# tools/voice-studio (source + build script of assets/voice-studio) IS shipped,
+# because WordPress.org requires human-readable source for bundled builds.
+.git
+.gitignore
+.distignore
+docs
+.wordpress-org
+node_modules
+tools/voice-studio/node_modules
+tools/voice-studio/package-lock.json
+composer.json
+composer.lock

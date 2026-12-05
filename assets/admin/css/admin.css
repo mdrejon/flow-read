@@ -2213,6 +2213,214 @@ body.flowread-admin-screen #wpfooter {
 }
 
 /* ==========================================================================
+   Voice table (Voice Narrator)
+   ========================================================================== */
+.fr-voice-table {
+	width: 100%;
+	border-spacing: 0;
+	border: 1px solid var(--fr-border);
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.fr-voice-table th {
+	padding: 10px 12px;
+	font-size: 12px;
+	font-weight: 600;
+	text-align: left;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--fr-text-3);
+	background: var(--fr-surface-2);
+	border-bottom: 1px solid var(--fr-border);
+}
+
+.fr-voice-table td {
+	padding: 8px 12px;
+	vertical-align: middle;
+	border-bottom: 1px solid var(--fr-border);
+}
+
+.fr-voice-table tr:last-child td {
+	border-bottom: 0;
+}
+
+.fr-voice-table td:first-child {
+	white-space: nowrap;
+}
+
+.fr-wrap .fr-voice-table .fr-select select {
+	min-height: 36px;
+	padding-top: 6px;
+	padding-bottom: 6px;
+}
+
+.fr-voice-table__badge {
+	margin-left: 8px;
+	padding: 2px 7px;
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: uppercase;
+	color: var(--fr-success);
+	background: var(--fr-success-soft);
+	border-radius: 999px;
+}
+
+/* ==========================================================================
+   Studio Voice test bench
+   ========================================================================== */
+.fr-lab {
+	padding: 12px 0 4px;
+}
+
+.fr-lab__device {
+	margin-bottom: 16px;
+	padding: 10px 12px;
+	font-size: 13px;
+	color: var(--fr-text-2);
+	background: var(--fr-surface-2);
+	border: 1px solid var(--fr-border);
+	border-radius: 10px;
+}
+
+.fr-lab__device a {
+	font-weight: 600;
+	color: var(--fr-primary);
+}
+
+.fr-lab__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+	align-items: end;
+	margin-bottom: 16px;
+}
+
+.fr-lab__grid[hidden],
+.fr-lab__text[hidden],
+.fr-lab__actions[hidden],
+.fr-lab__progress[hidden],
+.fr-lab__result[hidden],
+.fr-lab__error[hidden] {
+	display: none;
+}
+
+.fr-lab__control {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.fr-lab__control > span:first-child,
+.fr-lab__text > span {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--fr-text);
+}
+
+.fr-lab__text em {
+	font-weight: 400;
+	font-style: normal;
+	color: var(--fr-text-3);
+}
+
+.fr-wrap .fr-lab .fr-select select {
+	max-width: none;
+}
+
+.fr-lab__control--action .fr-btn {
+	width: 100%;
+}
+
+.fr-lab__text {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-bottom: 14px;
+}
+
+.fr-wrap .fr-lab .fr-textarea {
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.fr-lab__actions {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+
+.fr-lab__progress {
+	margin-bottom: 16px;
+}
+
+.fr-lab__bar {
+	height: 8px;
+	overflow: hidden;
+	background: #e9ecf2;
+	border-radius: 999px;
+}
+
+.fr-lab__bar span {
+	display: block;
+	width: 0;
+	height: 100%;
+	background: linear-gradient(90deg, #6366f1, #7c3aed);
+	border-radius: 999px;
+	transition: width 0.3s var(--fr-ease);
+}
+
+.fr-lab__progress p {
+	margin: 8px 0 0;
+	font-size: 13px;
+	color: var(--fr-text-2);
+}
+
+.fr-lab__result audio {
+	width: 100%;
+	margin-bottom: 14px;
+}
+
+.fr-lab__metrics {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 8px 24px;
+	margin: 0;
+	padding: 14px 16px;
+	background: var(--fr-surface-2);
+	border: 1px solid var(--fr-border);
+	border-radius: 10px;
+}
+
+.fr-lab__metrics dt {
+	color: var(--fr-text-2);
+}
+
+.fr-lab__metrics dd {
+	margin: 0;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--fr-text);
+}
+
+.fr-lab__error {
+	margin: 0;
+	padding: 10px 12px;
+	color: #b42318;
+	background: #fef3f2;
+	border: 1px solid rgba(217, 45, 32, 0.25);
+	border-radius: 10px;
+}
+
+@media (max-width: 960px) {
+	.fr-lab__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 @media (max-width: 1280px) {

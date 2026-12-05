@@ -21,6 +21,7 @@ This folder is the single source of truth for **what** FlowRead is, **how** it i
 | 06 | [Free Workflow](06-free-workflow.md) | Phase-by-phase plan, checklists, Definition of Done | Weekly during development |
 | 07 | [Pro Workflow](07-pro-workflow.md) | Pro rules (WP.org), technical model, release order, Geo & stats detail | Before Pro planning (draft) |
 | 08 | [Competitor Analysis](08-competitor-analysis.md) | Market map, gaps, differentiators, quarterly analysis guideline | Quarterly |
+| 09 | [Voice Narrator Plan](09-voice-narrator-plan.md) | Voice Narrator analysis, fully-free engine strategy (in-browser studio voice + device voice), security, phase-by-phase build plan (VN-0 → VN-9) | Each VN phase |
 
 ## How the documents connect
 
@@ -65,4 +66,10 @@ plugins-research.rtf (MVP idea)
 |---|---|---|
 | v1.0 | 2026-12-01 | First complete set: PRD, audit, architecture, feature list, specs, free/pro workflows, competitor analysis. |
 | v1.1 | 2026-12-02 | Admin UI rebuilt (dashboard, per-feature pages with live preview, on/off switch per feature, AJAX save, help page). Option keys unchanged; `enabled` flag added inside each feature's option. Audit items fixed: B-01, B-07, B-13, B-16, B-17, B-19, B-20, B-21, and B-12 in part (assets load only when the feature is on). PRD D-3 updated. |
+| v1.2 | 2026-12-02 | **Voice Narrator built (free, Piper).**
+- Studio voices for EN/ES/FR/DE/PL/NL/PT (male + female, commercial licences) generated in the editor's browser.
+- Device-voice fallback for all other languages.
+- Encrypted private storage with signed, Range-capable streaming.
+- Editor panel (block + classic), "Listen" posts-list column, new player (4 skins, speed, skip, mini player, resume), settings (voice table, design, security, voice test).
+- Unofficial TTS engines removed. Details and test results in [09](09-voice-narrator-plan.md#implementation-status-2026-12-02). |
 | v1.1.1 | 2026-12-02 | Admin feedback round: Coloris colour picker (MIT, bundled) replaces the native browser picker; per-addon items removed from the WP admin menu (only Dashboard + Help; addon pages live at `?page=flowread-settings&tab={id}`); Help page rebuilt as "Help & Guides", with per-addon guides and shortcodes supplied by each addon (`guide`, `shortcodes` keys in `flowread_admin_features`). |

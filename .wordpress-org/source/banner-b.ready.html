@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- FlowRead banner B — "Paper" (light product showcase). Designed at 772×250 CSS px. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-400-italic.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2);font-weight:700}
+html,body{margin:0}
+.b{position:relative;width:772px;height:250px;overflow:hidden;
+  background:radial-gradient(380px 260px at 78% 60%, #DCDDFF 0%, rgba(220,221,255,0) 70%),
+             linear-gradient(120deg,#F7F7FB 0%,#EEF0FF 60%,#E6E4FF 100%)}
+.waves{position:absolute;inset:0}
+.brand{position:absolute;left:40px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.row{display:flex;align-items:center;gap:14px}
+.row svg{width:46px;height:46px;border-radius:12px;box-shadow:0 8px 20px rgba(79,70,229,.28)}
+.wm{font-family:"Fraunces";font-size:60px;line-height:1;letter-spacing:-1.2px;color:#1E1B4B}
+.wm i{color:#4F46E5;letter-spacing:-.6px}
+.tag{margin-top:16px;font-family:"Jakarta";font-weight:600;font-size:19px;color:#1E1B4B}
+.tag span{color:#6D28D9}
+.feat{margin-top:16px;display:flex;gap:11px;white-space:nowrap;font-family:"Jakarta";font-weight:700;font-size:9.5px;letter-spacing:.55px;text-transform:uppercase;color:#4338CA}
+.feat b{display:flex;align-items:center;gap:6px}
+.feat b:before{content:"";width:5px;height:5px;border-radius:50%;background:linear-gradient(#14B8A6,#06B6D4)}
+.stage{position:absolute;left:470px;top:14px;width:300px;height:250px;perspective:900px}
+.page{position:absolute;left:10px;top:6px;width:268px;height:212px;border-radius:14px;
+  background:linear-gradient(180deg,#FFFFFF,#FAFAFF);
+  transform:rotateY(-16deg) rotateX(9deg) rotateZ(-2deg);transform-origin:30% 50%;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(79,70,229,.08),
+             0 30px 60px -20px rgba(30,27,75,.35), 0 12px 24px -12px rgba(79,70,229,.25);overflow:hidden}
+.bar{height:4px;background:#ECEBFF}.bar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#7C3AED,#4F46E5 45%,#2DD4BF);box-shadow:0 0 8px rgba(45,212,191,.7)}
+.in{padding:16px 20px}
+.k{font-family:"Jakarta";font-weight:700;font-size:8px;letter-spacing:1.4px;color:#4F46E5}
+.k span{color:#8B8FB8}
+.h{margin-top:7px;font-family:"Fraunces";font-size:17px;line-height:1.15;color:#101828;letter-spacing:-.2px}
+.l{height:5px;border-radius:3px;background:#E4E6F2;margin-top:8px}
+.l.r{background:#C9CCE6}
+.pl{position:absolute;left:16px;right:16px;bottom:14px;height:38px;border-radius:19px;background:#1E1B4B;display:flex;align-items:center;gap:10px;padding:0 8px;
+  box-shadow:0 10px 20px -8px rgba(30,27,75,.6)}
+.pb{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#5EEAD4,#67E8F9);display:grid;place-items:center}
+.t{font-family:"Jakarta";font-weight:600;font-size:8px;color:#A5B4FC;letter-spacing:.3px;white-space:nowrap}
+</style></head><body>
+<div class="b">
+  <svg class="waves" width="772" height="250" viewBox="0 0 772 250" id="wv"></svg>
+  <div class="brand">
+    <div class="row"><svg viewBox="0 0 256 256"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5B50F2"/>
+    <stop offset="0.55" stop-color="#4C3BD9"/>
+    <stop offset="1" stop-color="#3B1F9E"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.22" cy="0.12" r="0.85">
+    <stop offset="0" stop-color="#A5B4FC" stop-opacity="0.55"/>
+    <stop offset="0.45" stop-color="#818CF8" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#818CF8" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75">
+    <stop offset="0.6" stop-color="#1E1B4B" stop-opacity="0"/>
+    <stop offset="1" stop-color="#1E1B4B" stop-opacity="0.45"/>
+  </radialGradient>
+  <linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="56" y1="0" x2="208" y2="0">
+    <stop offset="0" stop-color="#5EEAD4"/>
+    <stop offset="1" stop-color="#67E8F9"/>
+  </linearGradient>
+  <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="0" y1="56" x2="0" y2="200">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="1" stop-color="#E4E7FF"/>
+  </linearGradient>
+</defs>
+<rect width="256" height="256" fill="url(#bg)"/>
+<rect width="256" height="256" fill="url(#glow)"/>
+<rect width="256" height="256" fill="url(#vig)"/><g stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <line x1="64" y1="72" x2="192" y2="72" stroke="url(#paper)" stroke-width="22"/>
+  <line x1="64" y1="114" x2="156" y2="114" stroke="url(#paper)" stroke-width="22"/>
+  <path d="M64,170 L96,170 C110.4,138.1 121.6,138.1 136.0,170 C148.2,191.3 157.8,191.3 170.0,170 C179.4,159.4 186.6,159.4 196.0,170" stroke="url(#mint)" stroke-width="22"/></g></svg><div class="wm">Flow<i>Read</i></div></div>
+    <div class="tag">Read it. Hear it. <span>Finish it.</span></div>
+    <div class="feat"><b>Progress bar</b><b>Read time</b><b>Word counter</b><b>Voice narrator</b></div>
+  </div>
+  <div class="stage"><div class="page">
+    <div class="bar"><i></i></div>
+    <div class="in">
+      <div class="k">6 MIN READ <span>· 1,240 WORDS</span></div>
+      <div class="h">The quiet art of finishing what you start reading</div>
+      <div class="l r" style="width:96%;margin-top:11px"></div><div class="l r" style="width:88%"></div>
+      <div class="l r" style="width:93%"></div><div class="l" style="width:72%"></div>
+    </div>
+    <div class="pl">
+      <div class="pb"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 1.2 L8.6 5 L2.5 8.8Z" fill="#1E1B4B"/></svg></div>
+      <svg width="120" height="22" viewBox="0 0 120 22" id="mini"></svg>
+      <div class="t">2:14 / 6:02</div>
+    </div>
+  </div></div>
+</div>
+<script>
+// background: three faint flowing lines; mini-player waveform bars
+let s='';[0,1,2].forEach(i=>{let d='';for(let x=-10;x<=790;x+=4){const y=200+i*14-14*Math.sin(x/70+i*.8)*Math.sin(Math.PI*x/780);d+=(x<0?'M':' L')+x+','+y.toFixed(1)}
+ s+=`<path d="${d}" fill="none" stroke="#6366F1" stroke-opacity="${.10-.025*i}" stroke-width="1.5"/>`});
+document.getElementById('wv').innerHTML=s;
+let m='';for(let i=0;i<30;i++){const h=3+15*Math.abs(Math.sin(i*.55)*Math.sin(i*.17+.6));m+=`<rect x="${i*4}" y="${11-h/2}" width="2" height="${h}" rx="1" fill="${i<12?'#5EEAD4':'#4B4A8C'}"/>`}
+document.getElementById('mini').innerHTML=m;
+</script>
+</body></html>

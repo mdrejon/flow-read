@@ -489,17 +489,58 @@
 			fillEl.style.background = colorOr( get( key + '[progress_color]' ), '#007cba' );
 		},
 
-		voice_narrator: function ( root, get ) {
+		voice_narrator: function ( root, get, form ) {
 			var key      = 'flowread_voicecraft';
-			var player   = $( '[data-vn-player]', root );
+			var wrap     = $( '[data-vn-player]', root );
+			var player   = $( '.frvn', wrap );
 			var position = get( key + '[position]' );
 			var manual   = 'manual' === position;
+			if ( ! player ) {
+				return;
+			}
 
-			$( '[data-vn-label]', player ).textContent = get( key + '[player_label]' ) || 'Listen to this article';
-			player.style.setProperty( '--accent', colorOr( get( key + '[accent_color]' ), '#0073aa' ) );
+			var skin = get( key + '[player_skin]' ) || 'card';
+			player.className = player.className.replace( /\bfrvn--(card|minimal|bar|pill)\b/g, '' ).replace( /\s+/g, ' ' ).trim() + ' frvn--' + skin;
+			player.classList.toggle( 'frvn--shadow', '1' === get( key + '[shadow]' ) );
+			player.classList.toggle( 'frvn--theme-font', '1' === get( key + '[theme_font]' ) );
+			player.style.setProperty( '--frvn-accent', colorOr( get( key + '[accent_color]' ), '#4f46e5' ) );
+			player.style.setProperty( '--frvn-bg', colorOr( get( key + '[bg_color]' ), '#ffffff' ) );
+			player.style.setProperty( '--frvn-text', colorOr( get( key + '[text_color]' ), '#1e293b' ) );
+			player.style.setProperty( '--frvn-track', colorOr( get( key + '[track_color]' ), '#e2e8f0' ) );
+			player.style.setProperty( '--frvn-radius', ( parseInt( get( key + '[radius]' ), 10 ) || 0 ) + 'px' );
 
-			$( 'after_content' === position ? '[data-vn-after]' : '[data-vn-before]', root ).appendChild( player );
-			player.hidden = manual;
+			$( '.frvn__label', player ).textContent = get( key + '[player_label]' ) || 'Listen to this article';
+
+			var iconName = get( key + '[player_icon]' ) || 'headphones';
+			var iconBox  = $( '.frvn__icon', player );
+			var iconSrc  = form.querySelector( '[data-vn-icons] [data-icon="' + iconName + '"]' );
+			if ( iconBox ) {
+				iconBox.hidden    = 'none' === iconName;
+				iconBox.innerHTML = iconSrc ? iconSrc.innerHTML : '';
+			}
+
+			var meta = $( '.frvn__meta', player );
+			if ( meta ) {
+				meta.hidden = '1' !== get( key + '[show_duration]' );
+			}
+			[ '[data-frvn-back]', '[data-frvn-forward]' ].forEach( function ( sel ) {
+				var b = $( sel, player );
+				if ( b ) {
+					b.hidden = '1' !== get( key + '[skip_control]' );
+				}
+			} );
+			var speed = $( '[data-frvn-speed]', player );
+			if ( speed ) {
+				speed.hidden = '1' !== get( key + '[speed_control]' );
+			}
+
+			// Demo progress.
+			$( '[data-frvn-fill]', player ).style.width = '35%';
+			$( '[data-frvn-progress]', player ).style.setProperty( '--frvn-pos', '35%' );
+			$( '[data-frvn-current]', player ).textContent = '2:21';
+
+			$( 'after_content' === position ? '[data-vn-after]' : '[data-vn-before]', root ).appendChild( wrap );
+			wrap.hidden = manual;
 			$( '[data-vn-manual]', root ).hidden = ! manual;
 		}
 	};

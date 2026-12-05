@@ -1,225 +1,567 @@
-/* ============================================================
-   VoiceFlow – AI Audio Narrator  |  Frontend Player Styles
-   ============================================================ */
+/* ==========================================================================
+   FlowRead – Voice Narrator player
+   Skins: card (default) · minimal · bar · pill
+   Colours come from settings as CSS custom properties.
+   ========================================================================== */
 
-:root {
-	--flowread-vn-accent: #0073aa;
-}
+.frvn {
+	--frvn-accent: #4f46e5;
+	--frvn-bg: #ffffff;
+	--frvn-text: #1e293b;
+	--frvn-track: #e2e8f0;
+	--frvn-radius: 14px;
+	--frvn-muted: #64748b;
+	--frvn-muted: color-mix(in srgb, var(--frvn-text) 60%, transparent);
 
-/* ── Player Wrapper ─────────────────────────────────────────── */
-.flowread-vn-player {
-	--accent: var(--flowread-vn-accent, #0073aa);
-	display: block;
-	background: #fff;
-	border: 1px solid #e2e8f0;
-	border-radius: 10px;
-	padding: 14px 18px;
-	margin: 20px 0;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-	max-width: 100%;
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 14px;
 	box-sizing: border-box;
-	transition: box-shadow 0.2s;
-}
-.flowread-vn-player:hover {
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+	width: 100%;
+	max-width: 100%;
+	margin: 1.5em 0;
+	padding: 14px 18px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--frvn-text);
+	background: var(--frvn-bg);
+	border: 1px solid rgba(15, 23, 42, 0.12);
+	border: 1px solid color-mix(in srgb, var(--frvn-text) 12%, transparent);
+	border-radius: var(--frvn-radius);
 }
 
-/* ── Header ─────────────────────────────────────────────────── */
-.flowread-vn-player__header {
+.frvn *,
+.frvn *::before,
+.frvn *::after {
+	box-sizing: border-box;
+}
+
+.frvn--theme-font {
+	font-family: inherit;
+}
+
+.frvn--shadow {
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.25);
+}
+
+.frvn [hidden] {
+	display: none !important;
+}
+
+.frvn .frvn-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* Play button ------------------------------------------------------------- */
+.frvn__play {
+	position: relative;
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	margin: 0;
+	padding: 0;
+	color: #fff;
+	cursor: pointer;
+	background: var(--frvn-accent);
+	border: 0;
+	border-radius: 50%;
+	box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--frvn-accent) 70%, transparent);
+	transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.frvn__play:hover {
+	filter: brightness(1.08);
+	transform: scale(1.04);
+}
+
+.frvn__play:focus-visible,
+.frvn__btn:focus-visible,
+.frvn__progress:focus-visible {
+	outline: 3px solid color-mix(in srgb, var(--frvn-accent) 45%, transparent);
+	outline-offset: 2px;
+}
+
+.frvn__play:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+.frvn__play-icon,
+.frvn__pause-icon {
+	display: block;
+	width: 22px;
+	height: 22px;
+}
+
+.frvn__play-icon {
+	margin-left: 3px;
+}
+
+.frvn__pause-icon,
+.frvn.is-playing .frvn__play-icon {
+	display: none;
+}
+
+.frvn.is-playing .frvn__pause-icon {
+	display: block;
+}
+
+.frvn__spinner {
+	position: absolute;
+	inset: -4px;
+	display: none;
+	border: 3px solid transparent;
+	border-top-color: var(--frvn-accent);
+	border-radius: 50%;
+	animation: frvn-spin 0.8s linear infinite;
+}
+
+.frvn.is-loading .frvn__spinner {
+	display: block;
+}
+
+@keyframes frvn-spin {
+	to { transform: rotate(360deg); }
+}
+
+/* Body ---------------------------------------------------------------------- */
+.frvn__body {
+	flex: 1;
+	min-width: 0;
+}
+
+.frvn__head {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	margin-bottom: 12px;
-}
-.flowread-vn-player__icon {
-	font-size: 18px;
-	flex-shrink: 0;
-}
-.flowread-vn-player__label {
-	font-size: 14px;
-	font-weight: 600;
-	color: #1e293b;
-	line-height: 1.3;
+	margin-bottom: 8px;
 }
 
-/* ── Controls Row ───────────────────────────────────────────── */
-.flowread-vn-player__controls {
+.frvn__icon {
+	display: block;
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	color: var(--frvn-accent);
+}
+
+.frvn__label {
+	overflow: hidden;
+	font-weight: 650;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.frvn__meta {
+	flex-shrink: 0;
+	margin-left: auto;
+	font-size: 0.85em;
+	color: var(--frvn-muted);
+}
+
+/* Progress ------------------------------------------------------------------ */
+.frvn__progress {
+	position: relative;
+	height: 6px;
+	cursor: pointer;
+	touch-action: none;
+	background: var(--frvn-track);
+	border-radius: 999px;
+}
+
+.frvn__progress::before {
+	content: "";
+	position: absolute;
+	inset: -8px 0;
+}
+
+.frvn__fill {
+	display: block;
+	width: 0;
+	height: 100%;
+	background: var(--frvn-accent);
+	border-radius: inherit;
+}
+
+.frvn__knob {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 14px;
+	height: 14px;
+	pointer-events: none;
+	background: #fff;
+	border: 3px solid var(--frvn-accent);
+	border-radius: 50%;
+	opacity: 0;
+	transform: translate(-50%, -50%);
+	transition: opacity 0.15s ease;
+}
+
+.frvn__progress:hover .frvn__knob,
+.frvn__progress:focus-visible .frvn__knob,
+.frvn.is-playing .frvn__knob {
+	opacity: 1;
+}
+
+.frvn__fill + .frvn__knob {
+	left: var(--frvn-pos, 0);
+}
+
+/* Controls ------------------------------------------------------------------ */
+.frvn__controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.frvn__time {
+	font-size: 0.82em;
+	font-variant-numeric: tabular-nums;
+	color: var(--frvn-muted);
+}
+
+.frvn__buttons {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.frvn__btn {
+	display: grid;
+	place-items: center;
+	min-width: 32px;
+	height: 30px;
+	margin: 0;
+	padding: 0 6px;
+	font-size: 0.8em;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--frvn-text);
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 8px;
+	transition: background 0.15s ease;
+}
+
+.frvn__btn:hover {
+	background: color-mix(in srgb, var(--frvn-text) 8%, transparent);
+}
+
+.frvn__btn .frvn-svg {
+	width: 20px;
+	height: 20px;
+}
+
+.frvn__speed {
+	min-width: 44px;
+	font-variant-numeric: tabular-nums;
+	border: 1px solid color-mix(in srgb, var(--frvn-text) 18%, transparent);
+}
+
+.frvn__error {
+	margin: 8px 0 0;
+	font-size: 0.85em;
+	color: #b42318;
+}
+
+.frvn__error[hidden] {
+	display: none;
+}
+
+/* Skin: minimal — one row: play · progress · time -------------------------- */
+.frvn--minimal {
+	padding: 10px 14px;
+}
+
+.frvn--minimal .frvn__play {
+	width: 40px;
+	height: 40px;
+}
+
+.frvn--minimal .frvn__play-icon,
+.frvn--minimal .frvn__pause-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.frvn--minimal .frvn__body {
 	display: flex;
 	align-items: center;
 	gap: 12px;
 }
 
-/* ── Play / Pause Button ────────────────────────────────────── */
-.flowread-vn-play-btn {
-	width: 40px;
-	height: 40px;
-	border-radius: 50%;
-	border: none;
-	background: var(--accent);
-	color: #fff;
-	cursor: pointer;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	font-size: 14px;
-	transition: background 0.15s, transform 0.1s;
-	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-	padding: 0;
-}
-.flowread-vn-play-btn:hover {
-	filter: brightness(1.1);
-	transform: scale(1.05);
-}
-.flowread-vn-play-btn:active {
-	transform: scale(0.97);
-}
-.flowread-vn-icon-play,
-.flowread-vn-icon-pause {
-	line-height: 1;
-	user-select: none;
+.frvn--minimal .frvn__head {
+	display: none;
 }
 
-/* ── Progress Wrap ──────────────────────────────────────────── */
-.flowread-vn-progress-wrap {
+.frvn--minimal .frvn__progress {
 	flex: 1;
-	min-width: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
 }
 
-/* ── Progress Bar ───────────────────────────────────────────── */
-.flowread-vn-progress-bar {
-	width: 100%;
-	height: 5px;
-	background: #e2e8f0;
-	border-radius: 3px;
-	cursor: pointer;
-	position: relative;
-	overflow: hidden;
-}
-.flowread-vn-progress-fill {
-	height: 100%;
-	background: var(--accent);
-	border-radius: 3px;
-	width: 0%;
-	transition: width 0.1s linear;
-}
-.flowread-vn-progress-bar:hover .flowread-vn-progress-fill {
-	filter: brightness(1.1);
+.frvn--minimal .frvn__controls {
+	margin: 0;
 }
 
-/* ── Time Display ───────────────────────────────────────────── */
-.flowread-vn-time-wrap {
-	display: flex;
-	align-items: center;
-	gap: 2px;
-}
-.flowread-vn-time-current,
-.flowread-vn-time-total {
-	font-size: 11px;
-	color: #64748b;
-	font-variant-numeric: tabular-nums;
-	line-height: 1;
-}
-.flowread-vn-time-sep {
-	font-size: 11px;
-	color: #94a3b8;
+.frvn--minimal .frvn__error {
+	position: absolute;
+	bottom: 2px;
+	left: 70px;
 }
 
-/* ── Download Button ────────────────────────────────────────── */
-.flowread-vn-download-btn {
+/* Skin: bar — compact strip with label -------------------------------------- */
+.frvn--bar {
+	gap: 12px;
+	padding: 8px 12px;
+}
+
+.frvn--bar .frvn__play {
 	width: 34px;
 	height: 34px;
-	border-radius: 6px;
-	background: #f1f5f9;
-	color: #475569;
-	border: 1px solid #e2e8f0;
-	text-decoration: none;
-	display: flex;
+	box-shadow: none;
+}
+
+.frvn--bar .frvn__play-icon,
+.frvn--bar .frvn__pause-icon {
+	width: 15px;
+	height: 15px;
+}
+
+.frvn--bar .frvn__body {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
 	align-items: center;
-	justify-content: center;
-	font-size: 16px;
-	flex-shrink: 0;
-	transition: background 0.15s, color 0.15s;
-}
-.flowread-vn-download-btn:hover {
-	background: var(--accent);
-	color: #fff;
-	border-color: var(--accent);
+	gap: 12px;
 }
 
-/* ── Player State: Playing ──────────────────────────────────── */
-.flowread-vn-player.is-playing .flowread-vn-play-btn {
-	background: var(--accent);
-}
-.flowread-vn-player.is-playing .flowread-vn-progress-fill {
-	transition: width 0.25s linear;
-}
-
-/* ── No Audio State ─────────────────────────────────────────── */
-.flowread-vn-no-audio {
-	background: #f8fafc;
-	border: 1px dashed #cbd5e1;
-}
-.flowread-vn-no-audio p {
-	font-size: 13px;
-	color: #94a3b8;
-	text-align: center;
+.frvn--bar .frvn__head {
 	margin: 0;
-	padding: 20px;
 }
 
-/* ── Variant: Minimal (default) — already base styles above ─── */
-
-/* ── Variant: Full (Pro placeholder style) ──────────────────── */
-.flowread-vn-player--full {
-	border-radius: 12px;
-	padding: 20px 22px;
-}
-.flowread-vn-player--full .flowread-vn-player__label {
-	font-size: 15px;
-}
-.flowread-vn-player--full .flowread-vn-play-btn {
-	width: 48px;
-	height: 48px;
-	font-size: 16px;
-}
-.flowread-vn-player--full .flowread-vn-progress-bar {
-	height: 7px;
+.frvn--bar .frvn__meta {
+	display: none;
 }
 
-/* ── Variant: Pill ──────────────────────────────────────────── */
-.flowread-vn-player--pill {
-	border-radius: 50px;
-	padding: 10px 20px;
+.frvn--bar .frvn__controls {
+	margin: 0;
+}
+
+.frvn--bar .frvn__btn:not(.frvn__speed) {
+	display: none;
+}
+
+/* Skin: pill — small button that expands while playing ---------------------- */
+.frvn--pill {
 	display: inline-flex;
+	width: auto;
+	padding: 6px 16px 6px 6px;
+	border-radius: 999px;
+}
+
+.frvn--pill .frvn__play {
+	width: 36px;
+	height: 36px;
+	box-shadow: none;
+}
+
+.frvn--pill .frvn__play-icon,
+.frvn--pill .frvn__pause-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.frvn--pill .frvn__head {
+	margin: 0;
+}
+
+.frvn--pill .frvn__meta {
+	margin-left: 6px;
+}
+
+.frvn--pill .frvn__progress,
+.frvn--pill .frvn__controls {
+	display: none;
+}
+
+.frvn--pill.is-active {
+	display: flex;
+	width: 100%;
+	padding: 10px 16px 10px 10px;
+	border-radius: var(--frvn-radius);
+}
+
+.frvn--pill.is-active .frvn__progress {
+	display: block;
+}
+
+.frvn--pill.is-active .frvn__controls {
+	display: flex;
+}
+
+.frvn--pill.is-active .frvn__head {
+	margin-bottom: 8px;
+}
+
+/* Mini player ----------------------------------------------------------------- */
+.frvn-mini {
+	--frvn-accent: #4f46e5;
+
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	left: 16px;
+	z-index: 99990;
+	display: grid;
+	grid-template-columns: auto 1fr auto auto;
 	align-items: center;
-}
-.flowread-vn-player--pill .flowread-vn-player__header {
-	margin-bottom: 0;
-}
-.flowread-vn-player--pill .flowread-vn-player__controls {
-	margin-left: 10px;
-}
-
-/* ── Responsive ─────────────────────────────────────────────── */
-@media ( max-width: 480px ) {
-	.flowread-vn-player {
-		padding: 12px 14px;
-	}
-	.flowread-vn-play-btn {
-		width: 36px;
-		height: 36px;
-	}
-	.flowread-vn-player__label {
-		font-size: 13px;
-	}
-}
-
-/* ── Block Editor Preview ───────────────────────────────────── */
-.wp-block .flowread-vn-player {
+	gap: 12px;
+	max-width: 520px;
+	margin: 0 auto;
+	padding: 8px 10px 12px 8px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 14px;
+	color: #f8fafc;
+	background: rgba(15, 23, 42, 0.94);
+	border-radius: 14px;
+	box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.5);
+	opacity: 0;
 	pointer-events: none;
+	transform: translateY(120%);
+	transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.frvn-mini.is-visible {
+	opacity: 1;
+	pointer-events: auto;
+	transform: none;
+}
+
+.frvn-mini__play {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	cursor: pointer;
+	background: var(--frvn-accent);
+	border: 0;
+	border-radius: 50%;
+}
+
+.frvn-mini__icon {
+	display: block;
+	width: 0;
+	height: 0;
+}
+
+.frvn-mini__icon.is-play {
+	margin-left: 3px;
+	border-top: 7px solid transparent;
+	border-bottom: 7px solid transparent;
+	border-left: 11px solid #fff;
+}
+
+.frvn-mini__icon.is-pause {
+	width: 11px;
+	height: 13px;
+	border-right: 4px solid #fff;
+	border-left: 4px solid #fff;
+}
+
+.frvn-mini__label {
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.frvn-mini__time {
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: rgba(248, 250, 252, 0.7);
+}
+
+.frvn-mini__close {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	font-size: 20px;
+	line-height: 1;
+	color: rgba(248, 250, 252, 0.75);
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+}
+
+.frvn-mini__close:hover {
+	color: #fff;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.frvn-mini__bar {
+	position: absolute;
+	right: 12px;
+	bottom: 5px;
+	left: 12px;
+	height: 3px;
+	overflow: hidden;
+	background: rgba(255, 255, 255, 0.15);
+	border-radius: 999px;
+}
+
+.frvn-mini__bar span {
+	display: block;
+	width: 0;
+	height: 100%;
+	background: var(--frvn-accent);
+}
+
+/* Small screens ------------------------------------------------------------- */
+@media (max-width: 480px) {
+	.frvn {
+		gap: 10px;
+		padding: 12px;
+	}
+
+	.frvn__meta {
+		display: none;
+	}
+
+	.frvn--bar .frvn__body {
+		grid-template-columns: 1fr auto;
+	}
+
+	.frvn--bar .frvn__head {
+		display: none;
+	}
+}
+
+/* RTL ------------------------------------------------------------------------- */
+[dir="rtl"] .frvn__meta {
+	margin-right: auto;
+	margin-left: 0;
+}
+
+[dir="rtl"] .frvn__play-icon {
+	margin-right: 3px;
+	margin-left: 0;
+	transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.frvn *,
+	.frvn-mini {
+		transition: none !important;
+		animation-duration: 0.01ms !important;
+	}
 }

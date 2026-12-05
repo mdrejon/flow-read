@@ -1,0 +1,12 @@
+FlowRead Studio Voice bundles the following open-source software:
+
+onnxruntime-web@1.20.1  —  MIT (Microsoft)
+@diffusionstudio/piper-wasm@1.0.0  —  MIT (Piper phonemizer build; includes eSpeak NG data, GPL-3.0)
+@breezystack/lamejs@1.2.7  —  LGPL-3.0 (LAME MP3 encoder port)
+Piper (rhasspy/piper)  —  MIT
+
+Voice models are NOT bundled. They are downloaded from https://huggingface.co/rhasspy/piper-voices
+in the editor when audio is generated. Only voices whose dataset licence allows commercial use are
+offered (see app/Addons/VoiceNarrator/LanguageRegistry.php for each voice and licence).
+
+Source for this build: tools/voice-studio in the FlowRead repository.

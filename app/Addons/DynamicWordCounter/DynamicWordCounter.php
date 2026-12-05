@@ -34,6 +34,7 @@ class DynamicWordCounter {
 	public function __construct() {
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_frontend_assets' ] );
+		add_filter( 'the_content', [ $this, 'append_content_anchor' ], 99 );
 		add_filter( 'flowread_admin_features', [ $this, 'register_feature' ], 12 );
 
 		$this->register_word_count_columns();
@@ -72,6 +73,57 @@ class DynamicWordCounter {
 	}
 
 	/**
+	 * Post types whose content gets a word count on the frontend.
+	 *
+	 * @return array
+	 */
+	private function get_content_post_types() {
+		$opts = $this->get_frontend_options();
+		return isset( $opts['content_post_types'] ) ? (array) $opts['content_post_types'] : [];
+	}
+
+	/**
+	 * Whether the current request is a single view whose post content
+	 * should be counted (theme-independent, no CSS selector needed).
+	 *
+	 * @return bool
+	 */
+	private function is_content_count_view() {
+		if ( is_admin() || is_feed() || is_front_page() || ! self::is_enabled() ) {
+			return false;
+		}
+
+		$types = $this->get_content_post_types();
+
+		return ! empty( $types ) && is_singular( $types );
+	}
+
+	/**
+	 * Mark the end of the main post content so the frontend script can find
+	 * the content's container in any theme. The script counts the container's
+	 * text and shows the counter (inline below it, or floating in a corner).
+	 *
+	 * @param  string $content Post content.
+	 * @return string
+	 */
+	public function append_content_anchor( $content ) {
+		static $done = false;
+
+		if ( $done || ! in_the_loop() || ! is_main_query() || ! $this->is_content_count_view() ) {
+			return $content;
+		}
+
+		// Only the queried post, not related posts or nested loops.
+		if ( get_the_ID() !== get_queried_object_id() ) {
+			return $content;
+		}
+
+		$done = true;
+
+		return $content . '<span class="flowread-dwc-content-anchor" hidden aria-hidden="true"></span>';
+	}
+
+	/**
 	 * Whether the feature is switched on.
 	 *
 	 * Before 1.1.0 there was no switch: the counter was on when editor post
@@ -89,7 +141,8 @@ class DynamicWordCounter {
 		$frontend = (array) get_option( self::FRONTEND_OPTION_KEY, [] );
 
 		return ( is_array( $backend ) && ! empty( $backend['post_types'] ) )
-			|| ! empty( $frontend['selectors'] );
+			|| ! empty( $frontend['selectors'] )
+			|| ! empty( $frontend['content_post_types'] );
 	}
 
 	/**
@@ -154,6 +207,7 @@ class DynamicWordCounter {
 			'excludeShortcodes' => ! empty( $opts['exclude_shortcodes'] ),
 			'excludeNumbers'    => ! empty( $opts['exclude_numbers'] ),
 			'selectors'         => 'frontend' === $context && isset( $opts['selectors'] ) ? $opts['selectors'] : '',
+			'contentAnchor'     => 'frontend' === $context && $this->is_content_count_view(),
 			'i18n'              => [
 				'words'       => __( 'words', 'flowread' ),
 				'tooShort'    => __( 'Too short', 'flowread' ),
@@ -230,7 +284,8 @@ class DynamicWordCounter {
 		$opts      = $this->get_frontend_options();
 		$selectors = isset( $opts['selectors'] ) ? trim( $opts['selectors'] ) : '';
 
-		if ( empty( $selectors ) ) {
+		// Nothing to attach to: no selectors and no post content on this view.
+		if ( '' === $selectors && ! $this->is_content_count_view() ) {
 			return;
 		}
 
@@ -245,7 +300,8 @@ class DynamicWordCounter {
 			'flowread-dynamic-word-counter',
 			FLOWREAD_PLUGIN_URL . 'assets/app/js/dynamic-word-counter.js',
 			[ 'jquery' ],
-			FLOWREAD_VERSION,
+			// File time in the version so browsers never run a stale copy after an update.
+			FLOWREAD_VERSION . '.' . (int) @filemtime( FLOWREAD_PLUGIN_DIR . 'assets/app/js/dynamic-word-counter.js' ),
 			true
 		);
 
@@ -333,14 +389,18 @@ class DynamicWordCounter {
 			/* translators: %s: post type names */
 			$parts[] = sprintf( __( 'Editor: %s', 'flowread' ), ReadingProgressBar::post_type_summary( $types ) );
 		}
+		if ( ! empty( $frontend['content_post_types'] ) ) {
+			/* translators: %s: post type names */
+			$parts[] = sprintf( __( 'Content: %s', 'flowread' ), ReadingProgressBar::post_type_summary( (array) $frontend['content_post_types'] ) );
+		}
 		if ( $selectors ) {
-			$parts[] = __( 'Frontend forms', 'flowread' );
+			$parts[] = __( 'Frontend fields', 'flowread' );
 		}
 
 		$features['dynamic_word_counter'] = [
 			'title'       => __( 'Dynamic Word Counter', 'flowread' ),
 			'menu_title'  => __( 'Word Counter', 'flowread' ),
-			'description' => __( 'Live word count with min/max limits in the post editor and on any frontend form field.', 'flowread' ),
+			'description' => __( 'Live word count with min/max limits in the post editor, on post content and on any frontend form field.', 'flowread' ),
 			'icon'        => 'counter',
 			'order'       => 30,
 			'enabled'     => self::is_enabled(),
@@ -349,7 +409,7 @@ class DynamicWordCounter {
 			'guide'       => [
 				__( 'Switch <strong>Dynamic Word Counter</strong> on from the Dashboard.', 'flowread' ),
 				__( '<strong>Post editor</strong> tab: pick the post types, set optional minimum/maximum words, and turn on the posts-list column if you want it.', 'flowread' ),
-				__( '<strong>Frontend forms</strong> tab: add CSS selectors (e.g. <code>#comment</code>) to show a counter on public forms.', 'flowread' ),
+				__( '<strong>Frontend</strong> tab: pick post types under <strong>Post content</strong> to show each post\'s word count to visitors (any theme), and/or add CSS selectors (e.g. <code>#comment</code>) for a live counter on public forms.', 'flowread' ),
 				__( 'Test your limits in the live preview box, save, then open the editor or the form.', 'flowread' ),
 			],
 			'render'      => [ $this, 'render_settings' ],
@@ -388,7 +448,7 @@ class DynamicWordCounter {
 	}
 
 	/**
-	 * Settings cards (two tabs: Editor / Frontend forms).
+	 * Settings cards (two tabs: Editor / Frontend).
 	 */
 	public function render_settings() {
 		$b = $this->get_backend_options();
@@ -399,7 +459,7 @@ class DynamicWordCounter {
 				<?php UI::icon( 'edit', 16 ); ?><?php esc_html_e( 'Post editor', 'flowread' ); ?>
 			</button>
 			<button type="button" class="fr-tabs__tab" role="tab" aria-selected="false" data-fr-tab="frontend">
-				<?php UI::icon( 'globe', 16 ); ?><?php esc_html_e( 'Frontend forms', 'flowread' ); ?>
+				<?php UI::icon( 'globe', 16 ); ?><?php esc_html_e( 'Frontend', 'flowread' ); ?>
 			</button>
 		</div>
 
@@ -433,14 +493,27 @@ class DynamicWordCounter {
 
 		<div class="fr-tab-panel" role="tabpanel" data-fr-panel="frontend" hidden>
 			<?php
-			UI::card_open( __( 'Target fields', 'flowread' ), __( 'Attach the counter to textareas or inputs on your public site.', 'flowread' ), 'target' );
+			UI::card_open( __( 'Post content', 'flowread' ), __( 'Show the word count of the post itself to visitors. Works with any theme, no CSS selector needed.', 'flowread' ), 'layout' );
+			UI::field(
+				[
+					'type'       => 'post_types',
+					'layout'     => 'stacked',
+					'name'       => self::FRONTEND_OPTION_KEY . '[content_post_types]',
+					'label'      => __( 'Post types', 'flowread' ),
+					'value'      => $this->get_content_post_types(),
+					'empty_hint' => __( 'Pick the post types whose single pages show the content word count. Leave all off to skip it.', 'flowread' ),
+				]
+			);
+			UI::card_close();
+
+			UI::card_open( __( 'Target fields', 'flowread' ), __( 'Optional: count words in form fields (comments, reviews) or in other page elements.', 'flowread' ), 'target' );
 			UI::field(
 				[
 					'type'        => 'textarea',
 					'layout'      => 'stacked',
 					'name'        => self::FRONTEND_OPTION_KEY . '[selectors]',
 					'label'       => __( 'CSS selectors', 'flowread' ),
-					'help'        => __( 'Separate multiple selectors with commas, e.g. <code>#comment, .review-text</code>. Leave empty to turn the frontend counter off.', 'flowread' ),
+					'help'        => __( 'The counter counts the words inside each matching element. A textarea or input (e.g. <code>#comment</code>) gets a live count while visitors type; any other element (e.g. <code>.entry-content</code>) shows the word count of its content. Separate multiple selectors with commas. Selectors that match nothing on a page are skipped. Leave empty if you only need the post content count above.', 'flowread' ),
 					'value'       => isset( $f['selectors'] ) ? $f['selectors'] : '',
 					'placeholder' => '#comment, .my-field',
 				]
@@ -470,7 +543,7 @@ class DynamicWordCounter {
 				'label' => __( 'Minimum words', 'flowread' ),
 				'help'  => $backend
 					? __( 'Editors are asked to reach this before publishing.', 'flowread' )
-					: __( 'Visitors must reach this before submitting.', 'flowread' ),
+					: __( 'Form fields can\'t be submitted below this; page content only shows the status.', 'flowread' ),
 				'value' => isset( $opts['min_words'] ) ? absint( $opts['min_words'] ) : 0,
 				'min'   => 0,
 				'unit'  => __( 'words', 'flowread' ),
@@ -528,7 +601,7 @@ class DynamicWordCounter {
 				'label'   => __( 'Display mode', 'flowread' ),
 				'help'    => $backend
 					? __( 'Inline sits at the top right of the editor; floating stays fixed in a screen corner.', 'flowread' )
-					: __( 'Inline sits below the field; floating is anchored to a corner of the field.', 'flowread' ),
+					: __( 'Inline sits below the field or content. Floating is anchored to a corner of a form field, or fixed in a screen corner for page content.', 'flowread' ),
 				'value'   => isset( $opts['display_mode'] ) ? $opts['display_mode'] : 'inline',
 				'options' => self::display_modes(),
 			]
@@ -639,6 +712,11 @@ class DynamicWordCounter {
 				: [];
 		} else {
 			$clean['selectors'] = isset( $raw['selectors'] ) ? sanitize_textarea_field( $raw['selectors'] ) : '';
+
+			$public_types                = array_keys( get_post_types( [ 'public' => true ] ) );
+			$clean['content_post_types'] = isset( $raw['content_post_types'] )
+				? array_values( array_intersect( array_map( 'sanitize_key', (array) $raw['content_post_types'] ), $public_types ) )
+				: [];
 		}
 
 		$clean['min_words']         = isset( $raw['min_words'] ) ? absint( $raw['min_words'] ) : 0;

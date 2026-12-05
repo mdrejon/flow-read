@@ -2,22 +2,26 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "flowread/voice-player",
-	"version": "1.0.0",
-	"title": "FlowVoice Player",
+	"version": "1.1.0",
+	"title": "Voice Narrator Player",
 	"category": "media",
-	"icon": "microphone",
-	"description": "Embed an audio player for this post (generated via the FlowVoice meta box).",
-	"keywords": ["audio", "voice", "player", "flowvoice", "flowread", "text to speech"],
+	"icon": "controls-volumeon",
+	"description": "Listen player for this post (audio generated in the Voice Narrator panel, or the reader's device voice).",
+	"keywords": [ "audio", "voice", "listen", "narrator", "player", "flowread", "text to speech" ],
 	"textdomain": "flowread",
-	"usesContext": ["postId"],
+	"usesContext": [ "postId" ],
 	"attributes": {
-		"audioUrl": {
+		"label": {
 			"type": "string",
 			"default": ""
 		},
-		"label": {
+		"skin": {
 			"type": "string",
-			"default": "Listen to this article"
+			"default": ""
+		},
+		"audioUrl": {
+			"type": "string",
+			"default": ""
 		},
 		"showDownload": {
 			"type": "boolean",
@@ -26,7 +30,7 @@
 	},
 	"supports": {
 		"html": false,
-		"align": ["wide"],
+		"align": [ "wide" ],
 		"spacing": {
 			"margin": true,
 			"padding": true
