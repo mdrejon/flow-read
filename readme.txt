@@ -1,140 +1,189 @@
 === FlowRead – Smart Reading Experience for Websites ===
 Contributors: sydurrahman
-Tags: reading progress bar, article read time, reading experience, user engagement, reading time estimate
-Requires at least: 5.0
-Tested up to: 6.9
+Tags: reading progress bar, reading time, word counter, text to speech, audio
+Requires at least: 6.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.1.0
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
-Adds a reading progress bar and estimated article read time to improve engagement and reading experience.
+Reading progress bar, read time, word counter and free AI voice narration (text to speech) that runs in your browser. No API key.
 
 == Description ==
 
-**FlowRead** is a powerful WordPress plugin designed to enhance your website's reading experience. It provides essential reading tools that help visitors understand content depth and manage their time more effectively.
+**FlowRead** turns your posts into a better reading experience. Show readers how far they have scrolled and how long an article takes, keep writers on target with a live word counter, and let visitors listen to your posts with free, natural AI voices.
 
-### Key Features
+Every feature has its own on/off switch on the FlowRead dashboard, a settings page with a live preview, and a step-by-step guide.
+
+### Features
 
 ✨ **Reading Progress Bar**
--  Visual scroll-progress indicator with Classic/Gradient styles, adjustable height, custom colors, and selective post type display.
+
+- A thin bar that fills as the visitor scrolls, fixed at the top or bottom of the screen.
+- Solid or gradient style, adjustable thickness, bar, gradient-end and track colours.
+- Show it on the content types you choose, or on every page.
 
 ⏱️ **Article Read Time**
-- Auto-calculates estimated reading time with configurable WPM, custom styling, and multiple display formats.
+
+- Estimated reading time ("Estimated reading time: 5 minute read") before or after the post content.
+- Your own reading speed (words per minute) and your own text before and after the number.
+- Choose the post types and the page types (single post, blog/home page, archives) where it shows.
+- Font size, inner and outer spacing, background and text colours.
 
 🔢 **Dynamic Word Counter**
-- Real-time word counting for admin editor and frontend fields, with min/max limits, progress bar, floating or inline display, and full UI customisation.
+
+- **Post editor:** a live word count in the block editor and the classic editor, with minimum and maximum limits, a status label (Too short / Within range / Too long) and a progress bar. Publishing can be blocked until the post is within range.
+- **Posts list:** an optional "Word Count" column.
+- **Post content (new):** show each post's word count to visitors on the post types you choose. Works with any theme, no CSS selector needed.
+- **Frontend fields:** add CSS selectors to put a live counter on comment, review or any other form field, with min/max limits that stop the form from being submitted until the text is within range. A selector can also point at any page element to show the word count of its content.
+- Inline display, or a floating badge in the corner you choose. Colours, font size and counting rules (ignore HTML, shortcodes or numbers) are all yours to set.
 
 🎧 **Voice Narrator (free AI narration)**
-- Generate natural male or female narration in the editor with free open-source voices that run in your browser: no API key, no subscription.
-- Studio voices for English, Spanish, French, German, Polish, Dutch and Portuguese; every other language (Bengali, Hindi, Arabic and more) is read by the reader's device voice.
-- Audio is generated once, stored encrypted on your site and reused everywhere; playback only through short-lived signed links, with no download button.
-- Customisable player (Card, Minimal, Bar, Pill), speed control, ±10 s skip, mini player while scrolling, resume where you stopped, "Listen" column in the posts list.
+
+- Generate natural male or female narration in the post editor with free, open-source voices that run in your browser: no API key, no subscription, no per-character fees.
+- Studio voices for English, Spanish, French, German, Polish, Dutch and Portuguese. Every other language (Bengali, Hindi, Arabic and more) is read aloud by the reader's device voice.
+- The language of each post is detected automatically, or you can pick it yourself.
+- Audio is generated once, stored encrypted on your own site and reused for every visitor. It plays only through short-lived signed links, with no download button.
+- Voice models are downloaded once to your server, so editors don't fetch them again on every visit.
+- A player that fits your design: Card, Minimal, Bar or Pill skin, speed control, ±10 s skip, a mini player while scrolling, and "resume where you stopped".
+- Place the player automatically, with the **Voice Narrator Player** block, or with the `[flowread_voice_player]` shortcode.
+- A "Listen" column in the posts list shows which posts already have audio.
 
 ### Why FlowRead?
 
-1. **Boost User Engagement** – Reading progress bars keep visitors engaged by showing content depth
-2. **Improve Time Management** – Article read time helps visitors plan their reading sessions
-3. **Reduce Bounce Rates** – Set proper expectations with reading time estimates
-4. **Fully Customizable** – Complete control over colors, styles, and display options
-5. **Performance Optimized** – Lightweight and fast-loading
-6. **SEO Friendly** – Increases time-on-site metrics that benefit your rankings
- 
-### Customization Options
-
-- **Colors**: Customize background color, primary color, and gradient colors
-- **Size**: Adjust progress bar height from 1 to 100 pixels
-- **Position**: Choose where to display the progress bar (top, bottom, or fixed top)
-- **Post Types**: Select which post types should show the features
-- **Speed**: Customize words per minute for accurate read time
+1. **Keep readers engaged** – progress bars and read times set clear expectations, so visitors read further.
+2. **Reach more people** – listeners, commuters and readers with low vision can enjoy your posts as audio.
+3. **Consistent content length** – editors see exactly where they stand against your word limits.
+4. **Free where others charge** – voice narration runs on open-source voices, not a paid API.
+5. **Lightweight** – each feature loads its files only on the pages where it is switched on.
+6. **Clean uninstall** – deleting the plugin removes its downloaded voices and, if you choose, its generated audio.
 
 ### Perfect For
 
-- Blog websites needing better user engagement
-- News and magazine sites
-- Educational content platforms
+- Blogs, news and magazine sites
+- Educational and documentation sites
 - Long-form content publishers
-- Any WordPress site focused on reading experience
+- Multi-author sites with length guidelines
+- Review and community sites with frontend forms
+- Any site that wants to offer posts as audio
 
 == Installation ==
 
-1. Upload the `flowread` folder to the `/wp-content/plugins/` directory
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Navigate to FlowRead Settings in the admin panel
-4. Configure the Reading Progress Bar and Article Read Time settings
-5. Save your preferences and enjoy enhanced reading experience
+1. In your WordPress admin, go to **Plugins → Add New**, search for **FlowRead** and click **Install Now**, then **Activate**. (Or upload the `flowread` folder to `/wp-content/plugins/` and activate it from the **Plugins** menu.)
+2. Open **FlowRead** in the admin menu. The dashboard lists every feature with an on/off switch.
+3. Switch on the features you want and open each one to configure it. The live preview shows your changes before you save.
+4. For Voice Narrator, open a post in the editor, pick a voice in the **Voice Narrator** panel and click **Generate**. The player appears on the post once the audio is ready.
 
 == Frequently Asked Questions ==
 
 = Does FlowRead slow down my website? =
-No. FlowRead is highly optimized and uses minimal resources. The plugin loads only necessary assets on the frontend.
+No. Each feature loads its scripts and styles only where it is switched on and configured to show.
 
-= Can I customize the progress bar color? =
-Yes. You can customize the background color, primary color, and even use gradient colors for the progress bar.
+= Is the Voice Narrator really free? =
+Yes. The voices are open-source Piper models that run inside the editor's browser. There is no API key, no account and no usage fee. The audio file is saved on your own site.
 
-= Does it work on all post types? =
-You can choose which post types display the reading progress bar and article read time. By default, it supports all public post types.
+= Which languages can the Voice Narrator read? =
+Studio-quality voices are available for English, Spanish, French, German, Polish, Dutch and Portuguese. For any other language, the player uses the voice built into the reader's device or browser.
 
-= Can I change the words per minute for reading time calculation? =
-Yes. The article read time feature allows you to set a custom words-per-minute value to match your typical reader's speed.
+= Can visitors download the audio? =
+The player has no download button, and the audio is stored encrypted and served only through short-lived signed links.
+
+= How do I show the word count of my posts to visitors? =
+Go to **FlowRead → Word Counter → Frontend**, and pick the post types under **Post content**. The count appears on those single posts, inline below the content or as a floating badge, depending on your display setting. It works with any theme.
+
+= How do I add a word counter to my comment form? =
+Go to **FlowRead → Word Counter → Frontend**, and add `#comment` (or your field's CSS selector) under **CSS selectors**. Set minimum or maximum words to stop comments that are too short or too long.
+
+= My frontend word counter doesn't appear. What should I check? =
+Make sure the Word Counter is switched on, then check that you picked a post type under **Post content** or that your CSS selector matches an element on that page. Selectors that match nothing are skipped silently. Your theme must also show the field (for example, the comment form).
+
+= Can I customise the colours? =
+Yes. The progress bar, read time box, word counter and voice player all have their own colour settings.
+
+= Can I change the words per minute for the reading time? =
+Yes. Set your own reading speed in the Article Read Time settings.
+
+= Can I choose where each feature appears? =
+Yes. Each feature lets you choose the post types (and, for read time, the page types) where it shows.
 
 = Is it mobile-friendly? =
-Yes. Both features are fully responsive and work perfectly on all devices including smartphones and tablets.
+Yes. All features are responsive and work on phones and tablets.
 
-= Can I disable these features on specific pages? =
-Yes. You can select specific post types where each feature should display through the FlowRead settings panel.
-
-= Does it affect SEO? =
-It can positively impact SEO by increasing time-on-site metrics and user engagement signals that search engines monitor.
-
-= What if I want to hide the features temporarily? =
-Simply don't select any post types in the settings, and the features won't display until you enable them again.
+= What happens to my data when I delete the plugin? =
+Downloaded voice models are always removed. Generated narration audio is kept by default, so you never lose it by accident. Turn on **Delete audio when FlowRead is deleted** in the Voice Narrator settings to remove it as well.
 
 == Screenshots ==
 
-1. Configure Reading Progress Bar 
-2. Configure Article Read Time 
-3. Configure Dynamic Word Counter 
+1. FlowRead dashboard: every feature with its own on/off switch.
+2. Reading Progress Bar settings with live preview.
+3. Article Read Time settings with live preview.
+4. Dynamic Word Counter: post editor, post content and frontend field settings.
+5. Voice Narrator: generating narration in the post editor.
+6. Voice Narrator player skins on the frontend.
 
 == Changelog ==
 
+= 1.1.0 =
+* New: Voice Narrator – free AI narration with open-source Piper voices that run in the editor's browser (no API key). Studio voices for 7 languages, device-voice fallback for all others, automatic language detection.
+* New: Narration audio is stored encrypted on your site and played only through short-lived signed links.
+* New: Voice library – voice models are downloaded once to your server; generation runs in parallel for faster results.
+* New: Voice Narrator player with Card, Minimal, Bar and Pill skins, speed control, ±10 s skip, mini player, resume playback, a "Voice Narrator Player" block and the `[flowread_voice_player]` shortcode.
+* New: "Listen" column in the posts list.
+* New: Word Counter can show each post's word count to visitors on chosen post types, in any theme (no CSS selector needed).
+* New: Word Counter CSS selectors can now point at any page element (counts its content), not only form fields. Selectors that match nothing, or are invalid, are skipped.
+* New: Completely redesigned admin – a dashboard with an on/off switch per feature, settings pages with live preview, Help & Guides page and a modern colour picker.
+* Improved: Floating word counter badge stays fixed in the chosen screen corner for page content.
+* Improved: Reading Progress Bar – track colour setting, and with no content type selected the bar shows on every page.
+* Improved: Article Read Time – page type choice, spacing, colour and font size settings.
+* Improved: Frontend scripts are refreshed automatically after updates (no stale cached files).
+* Fix: Folder name case (`app/Addons`) for servers with case-sensitive file systems.
+* New: Clean uninstall – removes downloaded voice models, and generated audio too when "Delete audio when FlowRead is deleted" is on.
+* Tested with WordPress 7.1.
+
 = 1.0.4 =
--  Added : Appsero SDK
--  Update : readme.txt file
+* Added: Appsero SDK
+* Update: readme.txt file
 
 = 1.0.3 =
--  Features : Dynamic word counter Feature added
+* New: Dynamic word counter feature
 
 = 1.0.2 =
-- fixed Use wp_enqueue commands issue
+* Fix: Use wp_enqueue functions for all assets
 
 = 1.0.1 =
-- fixed rightful owner issue
-- fixed text domain issue
+* Fix: Rightful owner issue
+* Fix: Text domain issue
 
 = 1.0.0 =
-- Initial release
+* Initial release
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Big update: free AI Voice Narrator, a redesigned admin with per-feature switches, and a post content word count for visitors. Your existing settings are kept.
 
 == Development ==
 
 **Requirements:**
+
 - PHP 7.4 or higher
-- WordPress 5.0 or later
+- WordPress 6.0 or later
 
 **Built with:**
-- Modern PHP Object-Oriented Programming
-- WordPress Plugin Standards
-- PSR-4 Autoloading
-- Composer Dependency Management
+
+- Object-oriented PHP with PSR-4 autoloading (Composer)
+- WordPress coding standards
+- Vanilla JavaScript admin (no build step); the Voice Narrator runtime is built from `tools/voice-studio`
 
 == Support ==
 
-For support, feature requests, or bug reports, please visit:
+For support, feature requests or bug reports, please use the plugin's support forum: https://wordpress.org/support/plugin/flowread/
 
 == External services ==
 
 **Hugging Face (voice models for Voice Narrator)**
-When an editor generates audio or plays a sample in the Voice Narrator settings, the editor's browser downloads the selected open-source Piper voice model (a `.onnx` file and its `.json` settings) from `https://huggingface.co/rhasspy/piper-voices`. The model is cached in that browser.
+The first time a voice is used (when an editor generates audio or plays a voice sample), your server downloads the selected open-source Piper voice model (a `.onnx` file and its `.json` settings) from `https://huggingface.co/rhasspy/piper-voices` and stores it in `wp-content/uploads/flowread-voices`. After that, editors' browsers load the voice from your own site.
 No post text, personal data or site data is sent: the download is a plain file request. Readers never contact Hugging Face; they stream the audio stored on your own site.
 Hugging Face terms: https://huggingface.co/terms-of-service, privacy: https://huggingface.co/privacy.
 
@@ -150,31 +199,14 @@ Integrating Appsero SDK **DOES NOT IMMEDIATELY** start gathering data, **without
 
 Learn more about how [Appsero collects and uses this data](https://appsero.com/privacy-policy/).
 
-== Author ==
+== Credits ==
 
-**Sydur Rahman**
-- Plugin: FlowRead – Smart Reading Experience for Websites
+- Developed by Sydur Rahman
+- Admin colour picker: [Coloris](https://github.com/mdbassit/Coloris) by Momo Bassit, MIT License (bundled in `assets/vendor/coloris`)
+- Voice Narrator runtime (bundled in `assets/voice-studio`, source and build script in `tools/voice-studio`): Piper (MIT), ONNX Runtime Web (MIT), piper-wasm phonemizer (MIT, includes eSpeak NG data, GPL-3.0), lamejs MP3 encoder (LGPL-3.0). See `assets/voice-studio/THIRD-PARTY-LICENSES.txt`.
+- Voice models: open-source Piper voices whose dataset licences allow commercial use (CC0, public domain, CC BY, CC BY-SA). Each voice and its licence is listed in `app/Addons/VoiceNarrator/LanguageRegistry.php`.
 
 == License ==
 
 This plugin is licensed under the GPL-2.0+ License.
-You are free to use, modify, and distribute this plugin under the terms of the GPL-2.0+ license.
-
-See the license file included with the plugin for full details.
-
-== Credits ==
-
-- Developed by Sydur Rahman
-- Built for WordPress community
-- Admin colour picker: [Coloris](https://github.com/mdbassit/Coloris) by Momo Bassit, MIT License (bundled in `assets/vendor/coloris`)
-- Voice Narrator runtime (bundled in `assets/voice-studio`, source and build script in `tools/voice-studio` of the repository): Piper (MIT), ONNX Runtime Web (MIT), piper-wasm phonemizer (MIT, includes eSpeak NG data, GPL-3.0), lamejs MP3 encoder (LGPL-3.0). See `assets/voice-studio/THIRD-PARTY-LICENSES.txt`.
-- Voice models: open-source Piper voices whose dataset licences allow commercial use (CC0, public domain, CC BY, CC BY-SA). Each voice and its licence is listed in `app/Addons/VoiceNarrator/LanguageRegistry.php`.
-- Following WordPress coding standards and best practices
-
-== SEO Keywords ==
-
-reading progress bar, article read time, reading time estimate, user engagement, bounce rate reduction, reading experience, WordPress plugin, content metrics, reader tools, website engagement, smart reading, content depth indicator, estimated reading time
-
-== Disclaimer ==
-
-This plugin is provided "as-is" without any warranty. Use at your own risk. Always backup your website before installing new plugins.
+You are free to use, modify and distribute this plugin under the terms of the GPL-2.0+ license.

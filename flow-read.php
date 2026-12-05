@@ -1,8 +1,10 @@
 <?php 
 /**
  * Plugin Name: FlowRead – Smart Reading Experience for Websites
- * Description:  FlowRead is a WordPress plugin that enhances the reading experience on your website by providing a clean, distraction-free layout and customizable reading options.
- * Version: 1.0.4
+ * Description: Reading progress bar, article read time, word counter and free AI voice narration (text to speech) for your posts.
+ * Version: 1.1.0
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
  * Author: sydurrahman
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
