@@ -126,6 +126,7 @@ class Editor {
 					'postId'      => $post ? (int) $post->ID : 0,
 					'blockEditor' => $block_editor,
 					'settingsUrl' => admin_url( 'admin.php?page=flowread-settings&tab=voice_narrator' ),
+					'brandIcon'   => \FlowRead\Admin\Admin::brand_icon_url(),
 				]
 			)
 		);
@@ -159,7 +160,8 @@ class Editor {
 		$base = FLOWREAD_PLUGIN_URL . 'assets/voice-studio/';
 		return [
 			'installPath' => '/flowread/v1/voice/library',
-			'worker'      => $base . 'studio-worker.js?ver=' . FLOWREAD_VERSION,
+			// File time in the version so browsers never keep an old worker after an update.
+			'worker'      => $base . 'studio-worker.js?ver=' . FLOWREAD_VERSION . '.' . (int) @filemtime( FLOWREAD_PLUGIN_DIR . 'assets/voice-studio/studio-worker.js' ),
 			'paths'       => [
 				'ort'           => $base . 'ort/',
 				'phonemizeWasm' => $base . 'piper/piper_phonemize.wasm',

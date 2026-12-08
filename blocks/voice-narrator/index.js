@@ -17,7 +17,16 @@
 	var Fragment          = element.Fragment;
 	var SSR               = serverSideRender;
 
-	blocks.registerBlockType( 'flowread/voice-player', {
+	// FlowRead brand icon in the inserter: plugins/flowread/blocks/voice-narrator/index.js
+	// → plugins/flowread/assets/admin/images/icon.png
+	var script   = document.currentScript && document.currentScript.src;
+	var iconUrl  = script ? script.replace( /blocks\/voice-narrator\/index\.js.*$/, 'assets/admin/images/icon.png' ) : '';
+	var settings = {};
+	if ( iconUrl && iconUrl !== script ) {
+		settings.icon = el( 'img', { src: iconUrl, width: 24, height: 24, alt: '', style: { borderRadius: '6px' } } );
+	}
+
+	blocks.registerBlockType( 'flowread/voice-player', Object.assign( settings, {
 		edit: function ( props ) {
 			var attributes    = props.attributes;
 			var setAttributes = props.setAttributes;
@@ -60,7 +69,7 @@
 		save: function () {
 			return null;
 		}
-	} );
+	} ) );
 } )(
 	window.wp.blocks,
 	window.wp.element,

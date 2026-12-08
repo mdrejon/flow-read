@@ -72,7 +72,7 @@ class VoiceNarrator {
 		return [
 			'post_types'          => [ 'post' ],
 			'position'            => 'before_content',
-			'fallback'            => 'device',
+			'fallback'            => 'hide', // Only generated studio audio by default.
 			'language_mode'       => 'auto',
 			'language'            => 'en',
 			'voice_gender'        => 'female',
@@ -179,9 +179,9 @@ class VoiceNarrator {
 			'guide'       => [
 				__( 'Switch <strong>Voice Narrator</strong> on and choose the post types.', 'flowread' ),
 				__( 'Open a post and find the <strong>Voice Narrator</strong> panel in the post settings sidebar.', 'flowread' ),
-				__( 'Pick Female or Male and a voice, then click <strong>Generate audio</strong>. The first time, the voice (about 60 MB) downloads into your browser; after that it is instant.', 'flowread' ),
+				__( 'Pick Female or Male and a voice, then click <strong>Generate audio</strong>. The first time, your site saves the voice (about 60 MB) once; after that it loads quickly.', 'flowread' ),
 				__( 'The audio is saved encrypted on your site and reused everywhere. Regenerate only when you change the text.', 'flowread' ),
-				__( 'Languages without a studio voice (e.g. Bengali, Hindi, Arabic) are read by the reader\'s device voice automatically.', 'flowread' ),
+				__( 'Three free English studio voices are included: Cori and Kristin (female) and Joe (male). By default the player only shows on posts that have generated audio.', 'flowread' ),
 			],
 			'shortcodes'  => [
 				[ '[flowread_voice_player]', __( 'Listen player for the current post. Optional: skin="card|minimal|bar|pill" label="…".', 'flowread' ) ],
@@ -288,7 +288,7 @@ class VoiceNarrator {
 				'type'    => 'segmented',
 				'name'    => $name . '[fallback]',
 				'label'   => __( 'When no audio is generated', 'flowread' ),
-				'help'    => __( 'Device voice: readers hear the article read by their own phone or computer (works in almost every language, including Bengali).', 'flowread' ),
+				'help'    => __( 'Hide the player (recommended): the player appears only once studio audio is generated. Device voice: readers hear the post read by their own phone or computer, so the sound depends on their device.', 'flowread' ),
 				'value'   => $o['fallback'],
 				'options' => [
 					'device' => __( 'Use device voice', 'flowread' ),

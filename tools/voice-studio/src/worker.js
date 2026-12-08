@@ -31,7 +31,12 @@
  *   { type: 'end', mp3 }
  *   { type: 'error', id?, message }
  */
-import * as ort from 'onnxruntime-web/wasm';
+// The bundled ONNX Runtime build (ort.bundle.min.mjs) has its WASM glue code built in.
+// The plain 'onnxruntime-web/wasm' build loads that glue with a dynamic import() of
+// ort-wasm-simd-threaded.mjs, which browsers refuse when a server sends .mjs files
+// as application/octet-stream (many live hosts, Cloudflare setups, TasteWP…).
+// With the bundle there is no import() at all, so it works on every server.
+import * as ort from 'onnxruntime-web';
 import createPiperPhonemize from '@diffusionstudio/piper-wasm/build/piper_phonemize.js';
 import { Mp3Encoder } from '@breezystack/lamejs';
 
@@ -336,6 +341,8 @@ self.addEventListener( 'message', async ( event ) => {
 			}
 			if ( ! state.ortReady ) {
 				// ONNX Runtime is initialised once per worker, so these only need setting once.
+				// wasmBinary: the bytes are passed in directly, so the server's MIME type
+				// for .wasm files never matters either.
 				ort.env.wasm.wasmPaths  = msg.paths.ort;
 				ort.env.wasm.wasmBinary = await fetchWasm( msg.paths.ort + 'ort-wasm-simd-threaded.wasm' );
 				ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min( 4, navigator.hardwareConcurrency || 1 ) : 1;

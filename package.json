@@ -1,0 +1,21 @@
+{
+  "name": "flowread",
+  "version": "1.1.0",
+  "textdomain": "flowread",
+  "private": true,
+  "description": "Build tooling for the FlowRead WordPress plugin (release zip + translation template).",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build": "grunt build",
+    "zip": "grunt build",
+    "makepot": "grunt makepot",
+    "check-version": "grunt check-version"
+  },
+  "devDependencies": {
+    "grunt": "^1.6.1",
+    "grunt-contrib-clean": "^2.0.1",
+    "grunt-contrib-compress": "^2.0.0",
+    "grunt-contrib-copy": "^1.0.0",
+    "load-grunt-tasks": "^5.1.0"
+  }
+}

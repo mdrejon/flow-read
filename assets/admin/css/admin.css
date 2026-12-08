@@ -114,14 +114,20 @@ body.flowread-admin-screen #wpfooter {
 }
 
 .fr-brand__mark {
-	display: grid;
-	place-items: center;
+	display: block;
+	flex: none;
 	width: 34px;
 	height: 34px;
+	overflow: hidden;
 	border-radius: 10px;
-	color: #fff;
-	background: linear-gradient(135deg, #6366f1 0%, #4f46e5 50%, #7c3aed 100%);
 	box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.6);
+}
+
+.fr-brand__mark picture,
+.fr-brand__mark img {
+	display: block;
+	width: 100%;
+	height: 100%;
 }
 
 .fr-brand__name {

@@ -5,7 +5,8 @@
  *
  * Output (shipped with the plugin):
  *   assets/voice-studio/studio-worker.js               worker: Piper runner + MP3 encoder
- *   assets/voice-studio/ort/ort-wasm-simd-threaded.*   ONNX Runtime Web (CPU/WASM)
+ *   assets/voice-studio/ort/ort-wasm-simd-threaded.wasm  ONNX Runtime Web (CPU/WASM; JS glue is bundled
+ *                                                      into the worker, so no .mjs file is shipped)
  *   assets/voice-studio/piper/piper_phonemize.*        eSpeak-NG phonemizer (WASM + data)
  *   assets/voice-studio/THIRD-PARTY-LICENSES.txt
  */
@@ -48,7 +49,6 @@ await build( {
 
 const copies = [
 	[ 'onnxruntime-web/dist/ort-wasm-simd-threaded.wasm', 'ort/ort-wasm-simd-threaded.wasm' ],
-	[ 'onnxruntime-web/dist/ort-wasm-simd-threaded.mjs', 'ort/ort-wasm-simd-threaded.mjs' ],
 	[ '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm', 'piper/piper_phonemize.wasm' ],
 	[ '@diffusionstudio/piper-wasm/build/piper_phonemize.data', 'piper/piper_phonemize.data' ],
 ];

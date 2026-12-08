@@ -7,7 +7,9 @@
  * gender by pitch measurement, licence from its official MODEL_CARD (only licences
  * that allow commercial use: CC0, public domain, CC BY, CC BY-SA, Apache-2.0).
  *
- * All other languages use the reader's device voice (Web Speech API).
+ * The studio set is kept small on purpose (3 English voices) so every voice is tested
+ * end to end on live hosts. Other languages can use the reader's device voice
+ * (Web Speech API) only when the site owner turns that fallback on.
  *
  * @package FlowRead\Addons\VoiceNarrator
  * @since   1.1.0
@@ -39,73 +41,11 @@ class LanguageRegistry {
 				'label'  => __( 'English', 'flowread' ),
 				'tag'    => 'en-US',
 				'voices' => [
-					// First voice of each gender is the default. Cori is clearly female (≈223 Hz);
-					// Kristin is female but low-pitched (≈145 Hz), so she is not the default.
-					'en_GB-cori-medium'                  => [ 'Cori', 'female', 'UK', 'CC BY 4.0', 61 ],
-					'en_GB-alba-medium'                  => [ 'Alba', 'female', 'UK', 'CC BY 4.0', 60 ],
-					'en_US-kristin-medium'               => [ 'Kristin', 'female', 'US', 'Public domain', 61 ],
-					'en_GB-southern_english_female-low'  => [ 'Southern English', 'female', 'UK', 'CC BY-SA 4.0', 60 ],
-					'en_US-joe-medium'                   => [ 'Joe', 'male', 'US', 'CC0', 60 ],
-					'en_US-john-medium'                  => [ 'John', 'male', 'US', 'Public domain', 61 ],
-					'en_US-bryce-medium'                 => [ 'Bryce', 'male', 'US', 'Public domain', 61 ],
-					'en_US-norman-medium'                => [ 'Norman', 'male', 'US', 'Public domain', 61 ],
-					'en_GB-northern_english_male-medium' => [ 'Northern English', 'male', 'UK', 'CC BY-SA 4.0', 60 ],
-				],
-			],
-			'es' => [
-				'label'  => __( 'Spanish', 'flowread' ),
-				'tag'    => 'es-ES',
-				'voices' => [
-					'es_ES-mls_10246-low'     => [ 'Lucía', 'female', 'Spain', 'CC BY 4.0', 60 ],
-					'es_ES-mls_9972-low'      => [ 'Elena', 'female', 'Spain', 'CC BY 4.0', 60 ],
-					'es_ES-sharvard-medium#1' => [ 'Marta', 'female', 'Spain', 'CC BY 3.0', 73 ],
-					'es_ES-davefx-medium'     => [ 'Dave', 'male', 'Spain', 'CC0', 60 ],
-					'es_ES-sharvard-medium#0' => [ 'Pablo', 'male', 'Spain', 'CC BY 3.0', 73 ],
-					'es_ES-carlfm-x_low'      => [ 'Carlos', 'male', 'Spain', 'Public domain', 27 ],
-				],
-			],
-			'fr' => [
-				'label'  => __( 'French', 'flowread' ),
-				'tag'    => 'fr-FR',
-				'voices' => [
-					'fr_FR-siwis-medium'   => [ 'Siwis', 'female', 'France', 'CC BY 4.0', 60 ],
-					'fr_FR-upmc-medium#0'  => [ 'Jessica', 'female', 'France', 'CC BY-SA 4.0', 73 ],
-					'fr_FR-upmc-medium#1'  => [ 'Pierre', 'male', 'France', 'CC BY-SA 4.0', 73 ],
-				],
-			],
-			'de' => [
-				'label'  => __( 'German', 'flowread' ),
-				'tag'    => 'de-DE',
-				'voices' => [
-					'de_DE-kerstin-low'     => [ 'Kerstin', 'female', 'Germany', 'CC0', 60 ],
-					'de_DE-thorsten-medium' => [ 'Thorsten', 'male', 'Germany', 'CC0', 60 ],
-				],
-			],
-			'pl' => [
-				'label'  => __( 'Polish', 'flowread' ),
-				'tag'    => 'pl-PL',
-				'voices' => [
-					'pl_PL-gosia-medium'     => [ 'Gosia', 'female', 'Poland', 'CC0', 60 ],
-					'pl_PL-darkman-medium'   => [ 'Darkman', 'male', 'Poland', 'CC0', 60 ],
-					'pl_PL-mc_speech-medium' => [ 'Marek', 'male', 'Poland', 'CC0', 60 ],
-					'pl_PL-mls_6892-low'     => [ 'Tomasz', 'male', 'Poland', 'CC BY 4.0', 60 ],
-				],
-			],
-			'nl' => [
-				'label'  => __( 'Dutch', 'flowread' ),
-				'tag'    => 'nl-NL',
-				'voices' => [
-					'nl_NL-mls_5809-low' => [ 'Anna', 'female', 'Netherlands', 'CC BY 4.0', 60 ],
-					'nl_NL-mls_7432-low' => [ 'Sanne', 'female', 'Netherlands', 'CC BY 4.0', 60 ],
-					'nl_BE-rdh-medium'   => [ 'Rik', 'male', 'Belgium', 'CC0', 60 ],
-				],
-			],
-			'pt' => [
-				'label'  => __( 'Portuguese', 'flowread' ),
-				'tag'    => 'pt-BR',
-				'voices' => [
-					'pt_PT-tugão-medium' => [ 'Tugão', 'female', 'Portugal', 'CC0', 60 ],
-					'pt_BR-faber-medium' => [ 'Faber', 'male', 'Brazil', 'CC0', 60 ],
+					// A small, hand-picked set that is tested end to end on live hosts.
+					// First voice of each gender is the default.
+					'en_GB-cori-medium'    => [ 'Cori', 'female', 'UK', 'CC BY 4.0', 61 ],
+					'en_US-kristin-medium' => [ 'Kristin', 'female', 'US', 'Public domain', 61 ],
+					'en_US-joe-medium'     => [ 'Joe', 'male', 'US', 'CC0', 60 ],
 				],
 			],
 		];

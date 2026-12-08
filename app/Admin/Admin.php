@@ -66,12 +66,49 @@ class Admin {
 	private function init_hooks() {
 		add_action( 'admin_menu', [ $this, 'add_menu' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
+		add_action( 'admin_head', [ $this, 'menu_icon_css' ] );
 		add_filter( 'admin_body_class', [ $this, 'body_class' ] );
 		add_filter( 'plugin_action_links_' . plugin_basename( FLOWREAD_PLUGIN_DIR . 'flow-read.php' ), [ $this, 'action_links' ] );
 
 		add_action( 'wp_ajax_flowread_save_settings', [ $this, 'ajax_save_settings' ] );
 		add_action( 'wp_ajax_flowread_toggle_feature', [ $this, 'ajax_toggle_feature' ] );
 		add_action( 'admin_post_flowread_save_settings', [ $this, 'post_save_settings' ] );
+	}
+
+	// ---------------------------------------------------------------------
+	// Branding
+	// ---------------------------------------------------------------------
+
+	/**
+	 * URL of the FlowRead brand icon.
+	 *
+	 * @param bool $animated Animated GIF (true) or still PNG (false).
+	 * @return string
+	 */
+	public static function brand_icon_url( $animated = false ) {
+		return FLOWREAD_PLUGIN_URL . 'assets/admin/images/' . ( $animated ? 'icon.gif' : 'icon.png' ) . '?ver=' . FLOWREAD_VERSION;
+	}
+
+	/**
+	 * Size the brand icon in the WordPress admin menu (shown on every admin page).
+	 * WordPress dims menu images and does not size them, so a full-colour
+	 * 256 px icon needs these rules.
+	 *
+	 * @return void
+	 */
+	public function menu_icon_css() {
+		?>
+		<style id="flowread-menu-icon">
+			#toplevel_page_<?php echo esc_attr( self::MENU_SLUG ); ?> .wp-menu-image img {
+				width: 20px;
+				height: 20px;
+				padding: 7px 0 0;
+				opacity: 1;
+				border-radius: 5px;
+				box-sizing: content-box;
+			}
+		</style>
+		<?php
 	}
 
 	// ---------------------------------------------------------------------
@@ -181,7 +218,7 @@ class Admin {
 			'manage_options',
 			self::MENU_SLUG,
 			[ $this, 'render_page' ],
-			'dashicons-book-alt',
+			self::brand_icon_url(),
 			30
 		);
 
@@ -386,7 +423,13 @@ class Admin {
 			<div class="fr-app">
 				<header class="fr-topbar">
 					<a class="fr-brand" href="<?php echo esc_url( self::view_url( 'dashboard' ) ); ?>">
-						<span class="fr-brand__mark"><?php UI::icon( 'logo', 20 ); ?></span>
+						<span class="fr-brand__mark">
+							<picture>
+								<?php // Still icon for visitors who prefer less motion. ?>
+								<source srcset="<?php echo esc_url( self::brand_icon_url() ); ?>" media="(prefers-reduced-motion: reduce)" />
+								<img src="<?php echo esc_url( self::brand_icon_url( true ) ); ?>" width="34" height="34" alt="" />
+							</picture>
+						</span>
 						<span class="fr-brand__name"><?php esc_html_e( 'FlowRead', 'flowread' ); ?></span>
 						<span class="fr-brand__version">v<?php echo esc_html( FLOWREAD_VERSION ); ?></span>
 					</a>

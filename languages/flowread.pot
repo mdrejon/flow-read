@@ -1,0 +1,1801 @@
+# Copyright (C) 2026 sydurrahman
+# This file is distributed under the GPL-2.0+.
+msgid ""
+msgstr ""
+"Project-Id-Version: FlowRead 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/flow-read\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-08T17:01:13+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: flowread\n"
+
+#. Plugin Name of the plugin
+#: flow-read.php
+msgid "FlowRead – Smart Reading Experience for Websites"
+msgstr ""
+
+#. Description of the plugin
+#: flow-read.php
+msgid "Reading progress bar, article read time, word counter and free AI voice narration (text to speech) for your posts."
+msgstr ""
+
+#. Author of the plugin
+#: flow-read.php
+msgid "sydurrahman"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:56
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:392
+msgid "Estimated reading time: "
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:57
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:402
+msgid " minute read"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:281
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:473
+msgid "Single post"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:282
+msgid "Home / blog page"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:283
+msgid "Archive pages"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:298
+msgid "Article Read Time"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:299
+msgid "Read Time"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:300
+msgid "Shows an estimated reading time so visitors know what to expect before they start."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:306
+msgid "Choose post types & pages"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:309
+msgid "Switch <strong>Article Read Time</strong> on from the Dashboard."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:310
+msgid "Choose the <strong>post types</strong> and where to <strong>show</strong> it (single posts, the blog page, archives). Both need at least one selection."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:311
+msgid "Set your <strong>reading speed</strong> (200–250 words per minute suits most readers) and the text around the number."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:312
+msgid "Style the badge, save, and open a post. The estimate appears before or after the content."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:330
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:468
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:258
+msgid "Where it appears"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:330
+msgid "Pick the content and page types that show the reading time."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:337
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:474
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:502
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:265
+msgid "Post types"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:339
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:267
+msgid "Select at least one post type."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:348
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:264
+msgid "Show on"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:351
+msgid "Select at least one page type."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:359
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:249
+msgid "Position"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:360
+msgid "Relative to the post content."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:363
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:279
+msgid "Before content"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:364
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:280
+msgid "After content"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:371
+msgid "Calculation & text"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:371
+msgid "How the time is worked out and how it reads."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:377
+msgid "Reading speed"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:378
+msgid "Average adults read 200–250 words per minute."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:382
+msgid "words / min"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:390
+msgid "Text before the number"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:400
+msgid "Text after the number"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:408
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:273
+msgid "Appearance"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:408
+msgid "Style the reading-time badge."
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:414
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:635
+msgid "Font size"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:426
+msgid "Inner spacing"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:438
+msgid "Outer spacing"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:450
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:644
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:358
+msgid "Background"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:460
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:645
+msgid "Text color"
+msgstr ""
+
+#: app/Addons/ArticleReadTime/ArticleReadTime.php:490
+msgid "Example based on a 1,200-word article."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:212
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:549
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:560
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:678
+#: app/Admin/Admin.php:321
+msgid "words"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:213
+#: app/Admin/Admin.php:322
+msgid "Too short"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:214
+#: app/Admin/Admin.php:323
+msgid "Too long"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:215
+#: app/Admin/Admin.php:324
+msgid "Within range"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:216
+msgid "Min"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:217
+msgid "Max"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:218
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:344
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:678
+msgid "Word Count"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:220
+msgid "Please meet the word count requirement before publishing."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:221
+msgid "Please meet the word count requirement before submitting."
+msgstr ""
+
+#. translators: %s: post type names
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:390
+#, php-format
+msgid "Editor: %s"
+msgstr ""
+
+#. translators: %s: post type names
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:394
+#, php-format
+msgid "Content: %s"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:397
+msgid "Frontend fields"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:401
+msgid "Dynamic Word Counter"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:402
+msgid "Word Counter"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:403
+msgid "Live word count with min/max limits in the post editor, on post content and on any frontend form field."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:408
+msgid "Choose post types or fields"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:410
+msgid "Switch <strong>Dynamic Word Counter</strong> on from the Dashboard."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:411
+msgid "<strong>Post editor</strong> tab: pick the post types, set optional minimum/maximum words, and turn on the posts-list column if you want it."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:412
+msgid "<strong>Frontend</strong> tab: pick post types under <strong>Post content</strong> to show each post's word count to visitors (any theme), and/or add CSS selectors (e.g. <code>#comment</code>) for a live counter on public forms."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:413
+msgid "Test your limits in the live preview box, save, then open the editor or the form."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:431
+msgid "Inline"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:432
+msgid "Floating badge"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:443
+msgid "Bottom right"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:444
+msgid "Bottom left"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:445
+msgid "Top right"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:446
+msgid "Top left"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:459
+msgid "Post editor"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:462
+msgid "Frontend"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:468
+msgid "The counter shows on the add/edit screen (block editor and classic editor)."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:476
+msgid "Select at least one post type to show the counter in the editor."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:483
+msgid "Word count column"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:484
+msgid "Adds a \"Word Count\" column to the posts list."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:496
+msgid "Post content"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:496
+msgid "Show the word count of the post itself to visitors. Works with any theme, no CSS selector needed."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:504
+msgid "Pick the post types whose single pages show the content word count. Leave all off to skip it."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:509
+msgid "Target fields"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:509
+msgid "Optional: count words in form fields (comments, reviews) or in other page elements."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:515
+msgid "CSS selectors"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:516
+msgid "The counter counts the words inside each matching element. A textarea or input (e.g. <code>#comment</code>) gets a live count while visitors type; any other element (e.g. <code>.entry-content</code>) shows the word count of its content. Separate multiple selectors with commas. Selectors that match nothing on a page are skipped. Leave empty if you only need the post content count above."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:537
+msgid "Word limits"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:537
+msgid "Use 0 to disable a limit."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:543
+msgid "Minimum words"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:545
+msgid "Editors are asked to reach this before publishing."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:546
+msgid "Form fields can't be submitted below this; page content only shows the status."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:557
+msgid "Maximum words"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:564
+msgid "Counting rules"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:570
+msgid "Ignore shortcodes"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:579
+msgid "Ignore numbers"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:588
+msgid "Ignore HTML tags"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:595
+msgid "Counter display"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:595
+msgid "How the counter looks and where it sits."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:601
+msgid "Display mode"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:603
+msgid "Inline sits at the top right of the editor; floating stays fixed in a screen corner."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:604
+msgid "Inline sits below the field or content. Floating is anchored to a corner of a form field, or fixed in a screen corner for page content."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:614
+msgid "Badge corner"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:625
+msgid "Progress bar"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:626
+msgid "A mini bar that fills towards the limit."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:646
+msgid "Progress color"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:647
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:360
+msgid "Progress track"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:675
+msgid "Type here to test the counter"
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:675
+msgid "Start typing here to try the counter. Every word you add updates the count, the status and the progress bar in real time, exactly like your editors and visitors will see it."
+msgstr ""
+
+#: app/Addons/DynamicWordCounter/DynamicWordCounter.php:687
+msgid "Type in the box to test your limits."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:172
+msgid "Reading progress"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:191
+msgid "Reading Progress Bar"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:192
+msgid "Progress Bar"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:193
+msgid "A slim bar that fills as visitors scroll, so long articles feel shorter."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:198
+msgid "All pages"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:201
+msgid "Switch <strong>Reading Progress Bar</strong> on from the Dashboard."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:202
+msgid "Under <strong>Placement</strong>, pick Top or Bottom and the post types that should show the bar. Leave all unselected to show it on every page."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:203
+msgid "Under <strong>Appearance</strong>, choose a solid or gradient style, the thickness and the colours, then save."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:204
+msgid "Open a long post on your site and scroll. The bar fills as you read."
+msgstr ""
+
+#. translators: 1: first post type, 2: number of other post types
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:231
+#, php-format
+msgid "%1$s +%2$d more"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:243
+msgid "Placement"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:243
+msgid "Where the bar sits and which content it appears on."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:250
+msgid "The bar stays fixed while the visitor scrolls."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:253
+msgid "Top"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:254
+msgid "Bottom"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:265
+msgid "Choose the content types that show the bar."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:267
+msgid "Nothing selected = the bar shows on every page of your site."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:273
+msgid "Match the bar to your brand."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:279
+msgid "Style"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:282
+msgid "Solid"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:283
+msgid "Gradient"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:293
+msgid "Thickness"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:305
+msgid "Bar color"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:315
+msgid "Gradient end color"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:326
+msgid "Track color"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:327
+msgid "The unfilled part of the bar."
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:340
+msgid "Article page"
+msgstr ""
+
+#: app/Addons/ReadingProgressBar/ReadingProgressBar.php:354
+msgid "The fill animates here to show the colours; on your site it follows the reader's scroll."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/AudioVault.php:147
+msgid "Could not encrypt the audio."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/AudioVault.php:159
+msgid "Could not save the audio file."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Block.php:44
+msgid "Voice Narrator is turned off in FlowRead settings."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Block.php:66
+msgid "No audio yet. Generate it in the \"Voice Narrator\" panel of the post settings."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Editor.php:57
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:165
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:166
+#: assets/admin/js/voice-narrator-editor.js:578
+msgid "Voice Narrator"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Editor.php:73
+msgid "Loading…"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Frontend.php:47
+#: app/Addons/VoiceNarrator/ListColumn.php:144
+#: app/Addons/VoiceNarrator/Player.php:211
+#: assets/admin/js/voice-narrator-editor.js:470
+msgid "Play"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Frontend.php:48
+#: app/Addons/VoiceNarrator/ListColumn.php:145
+#: assets/admin/js/voice-narrator-editor.js:470
+msgid "Pause"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Frontend.php:49
+msgid "Audio could not be played. Please try again."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Frontend.php:50
+msgid "Your device has no voice for this language."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Frontend.php:51
+msgid "Your browser cannot read text aloud."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Frontend.php:52
+msgid "Close player"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Frontend.php:53
+msgid "Now playing"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:41
+msgid "English"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:61
+msgid "Bengali"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:62
+msgid "Hindi"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:63
+msgid "Urdu"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:64
+msgid "Arabic"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:65
+msgid "Persian"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:66
+msgid "Italian"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:67
+msgid "Russian"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:68
+msgid "Ukrainian"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:69
+msgid "Turkish"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:70
+msgid "Indonesian"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:71
+msgid "Vietnamese"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:72
+msgid "Thai"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:73
+msgid "Chinese"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:74
+msgid "Japanese"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:75
+msgid "Korean"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:76
+msgid "Swedish"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:77
+msgid "Greek"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/LanguageRegistry.php:78
+msgid "Hebrew"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/ListColumn.php:47
+msgid "Listen"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/ListColumn.php:81
+msgid "Content changed since the audio was generated"
+msgstr ""
+
+#. translators: 1: voice name, 2: language
+#: app/Addons/VoiceNarrator/ListColumn.php:83
+#, php-format
+msgid "%1$s · %2$s"
+msgstr ""
+
+#. translators: %s: post title
+#: app/Addons/VoiceNarrator/ListColumn.php:85
+#, php-format
+msgid "Play audio of %s"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/ListColumn.php:97
+msgid "No studio audio. Readers hear their device voice."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/ListColumn.php:97
+msgid "Device voice"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/ListColumn.php:99
+msgid "No audio"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/ListColumn.php:116
+#: assets/admin/js/voice-narrator-editor.js:536
+msgid "Regenerate audio"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/ListColumn.php:116
+#: assets/admin/js/voice-narrator-editor.js:536
+msgid "Generate audio"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/ListColumn.php:146
+msgid "Could not play this audio."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:30
+#: blocks/voice-narrator/index.js:46
+msgid "Card"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:31
+#: blocks/voice-narrator/index.js:47
+msgid "Minimal"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:32
+#: blocks/voice-narrator/index.js:48
+msgid "Bar"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:33
+#: blocks/voice-narrator/index.js:49
+msgid "Pill"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:44
+msgid "Headphones"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:45
+msgid "Speaker"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:46
+msgid "Microphone"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:47
+msgid "Waveform"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:48
+msgid "Book"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:49
+msgid "No icon"
+msgstr ""
+
+#. translators: %d: minutes
+#: app/Addons/VoiceNarrator/Player.php:145
+#, php-format
+msgid "%d min listen"
+msgid_plural "%d min listen"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Addons/VoiceNarrator/Player.php:229
+msgid "Seek"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:238
+msgid "Back 10 seconds"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:239
+msgid "Forward 10 seconds"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/Player.php:242
+msgid "Playback speed"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:107
+#: app/Addons/VoiceNarrator/RestController.php:259
+msgid "Post not found."
+msgstr ""
+
+#. translators: %s: human time difference
+#: app/Addons/VoiceNarrator/RestController.php:141
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:236
+msgid "Unknown voice."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:266
+msgid "This language has no studio voice. Readers will hear their device voice instead."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:271
+msgid "There is no text to narrate yet. Add some content and save."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:328
+msgid "This generation has expired. Please start again."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:349
+msgid "Invalid part number."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:352
+msgid "Invalid audio part size."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:381
+msgid "Some audio parts are missing. Please generate again."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:389
+msgid "The audio file is too large."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:395
+msgid "The uploaded data is not valid MP3 audio."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:497
+#: app/Addons/VoiceNarrator/RestController.php:502
+#: app/Addons/VoiceNarrator/RestController.php:511
+msgid "Audio is not available."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/RestController.php:506
+msgid "Too many requests. Please wait a moment."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceLibrary.php:85
+msgid "This voice is already being saved to your site. Please try again in a minute."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceLibrary.php:104
+msgid "Could not create the voice folder in uploads."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceLibrary.php:114
+msgid "Not enough disk space to save this voice on your site."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceLibrary.php:131
+msgid "The voice settings file is not valid."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceLibrary.php:153
+msgid "The voice download was incomplete. Please try again."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceLibrary.php:159
+msgid "Could not save the voice on your site."
+msgstr ""
+
+#. translators: %s: technical error detail
+#: app/Addons/VoiceNarrator/VoiceLibrary.php:176
+#, php-format
+msgid "Your server could not download the voice (%s)."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:167
+msgid "Free AI narration: generate natural male or female audio once in the editor, and readers listen anywhere. No API key, no cost."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:173
+msgid "Choose post types"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:176
+msgid "Audio narrations"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:180
+msgid "Switch <strong>Voice Narrator</strong> on and choose the post types."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:181
+msgid "Open a post and find the <strong>Voice Narrator</strong> panel in the post settings sidebar."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:182
+msgid "Pick Female or Male and a voice, then click <strong>Generate audio</strong>. The first time, your site saves the voice (about 60 MB) once; after that it loads quickly."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:183
+msgid "The audio is saved encrypted on your site and reused everywhere. Regenerate only when you change the text."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:184
+msgid "Three free English studio voices are included: Cori and Kristin (female) and Joe (male). By default the player only shows on posts that have generated audio."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:187
+msgid "Listen player for the current post. Optional: skin=\"card|minimal|bar|pill\" label=\"…\"."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:188
+msgid "Voice Narrator Player block"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:188
+msgid "Block editor → Media → Voice Narrator Player."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:258
+msgid "Content types that get the Voice Narrator panel in the editor and the player on the page."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:275
+msgid "Player position"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:276
+msgid "\"Manual only\" shows the player only where you place the block or shortcode."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:281
+msgid "Manual only"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:290
+msgid "When no audio is generated"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:291
+msgid "Hide the player (recommended): the player appears only once studio audio is generated. Device voice: readers hear the post read by their own phone or computer, so the sound depends on their device."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:294
+msgid "Use device voice"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:295
+msgid "Hide the player"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:303
+msgid "Languages & voices"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:303
+msgid "Free studio voices run in your browser when you generate audio. Every voice is open-source and licensed for commercial use."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:309
+msgid "Article language"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:310
+msgid "Auto-detect reads the language each post is written in (Polylang and WPML are respected)."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:313
+msgid "Auto-detect"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:314
+msgid "Always one language"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:323
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:411
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:461
+#: assets/admin/js/voice-narrator-editor.js:487
+msgid "Language"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:334
+msgid "Default voice"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:335
+msgid "Editors can still choose per post."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:338
+#: assets/admin/js/voice-narrator-editor.js:499
+msgid "Female"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:339
+#: assets/admin/js/voice-narrator-editor.js:499
+msgid "Male"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:349
+msgid "Player design"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:349
+msgid "Make the player match your site. Changes show in the live preview."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:351
+#: blocks/voice-narrator/index.js:42
+msgid "Design"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:352
+msgid "Icon"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:353
+#: blocks/voice-narrator/index.js:54
+msgid "Heading"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:353
+msgid "Listen to this article"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:354
+msgid "Show listening time"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:354
+msgid "e.g. \"6 min listen\"."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:356
+msgid "Colours & shape"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:357
+msgid "Accent"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:357
+msgid "Play button and progress."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:359
+msgid "Text"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:361
+msgid "Corner radius"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:362
+msgid "Shadow"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:363
+msgid "Use theme font"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:368
+msgid "Controls & behaviour"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:369
+msgid "Speed button"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:369
+msgid "0.75× to 2×."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:370
+msgid "Skip ±10 seconds"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:371
+msgid "Mini player while scrolling"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:371
+msgid "A small player stays at the bottom while audio plays and the main player is out of view."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:372
+msgid "Remember where readers stopped"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:376
+msgid "Security & data"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:376
+msgid "Audio is stored privately and can only be played through FlowRead."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:379
+msgid "<strong>Encryption is active.</strong> Audio files are encrypted (AES-256) and only playable through short-lived signed links. There is no download button."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:381
+msgid "This server has no OpenSSL support, so audio is stored in a private folder without encryption. Ask your host to enable OpenSSL."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:384
+msgid "Playback link lifetime"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:384
+msgid "How long a signed audio link works after a reader presses play."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:384
+msgid "minutes"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:385
+msgid "Block other sites"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:385
+msgid "Refuse audio requests that come from other websites (hot-linking)."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:386
+msgid "Delete audio when FlowRead is deleted"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:386
+msgid "Off by default so you never lose generated audio by accident."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:404
+msgid "Studio voices"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:405
+msgid "Default female and male voice for each language. Try them in \"Voice test\" below."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:412
+msgid "Female voice"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:413
+msgid "Male voice"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:419
+msgid "Studio"
+msgstr ""
+
+#. translators: %s: list of languages
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:441
+#, php-format
+msgid "Device voice (reader's phone/computer): %s and more."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:456
+msgid "Voice test"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:456
+msgid "Listen to any studio voice before you choose. The voice downloads into this browser once (about 60 MB) and is then cached."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:469
+#: assets/admin/js/voice-narrator-editor.js:497
+msgid "Voice"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:474
+msgid "Play sample"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:479
+msgid "Sample text"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:502
+msgid "Frontend player"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:518
+msgid "6 min listen"
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:531
+msgid "Manual mode: place the block or shortcode where you want the player."
+msgstr ""
+
+#: app/Addons/VoiceNarrator/VoiceNarrator.php:541
+msgid "Preview only. Press play on a real post to hear audio."
+msgstr ""
+
+#: app/Admin/Admin.php:216
+#: app/Admin/Admin.php:217
+#: app/Admin/Admin.php:420
+#: app/Admin/Admin.php:433
+#: app/Admin/Admin.php:978
+msgid "FlowRead"
+msgstr ""
+
+#: app/Admin/Admin.php:227
+msgid "FlowRead Dashboard"
+msgstr ""
+
+#: app/Admin/Admin.php:228
+#: app/Admin/Admin.php:481
+#: app/Admin/Admin.php:547
+#: app/Admin/Admin.php:770
+msgid "Dashboard"
+msgstr ""
+
+#: app/Admin/Admin.php:239
+msgid "Help – FlowRead"
+msgstr ""
+
+#: app/Admin/Admin.php:240
+#: app/Admin/Admin.php:438
+msgid "Help"
+msgstr ""
+
+#: app/Admin/Admin.php:310
+msgid "Saving…"
+msgstr ""
+
+#: app/Admin/Admin.php:311
+#: app/Admin/Admin.php:824
+msgid "Save changes"
+msgstr ""
+
+#: app/Admin/Admin.php:312
+#: app/Admin/Admin.php:1050
+msgid "Settings saved"
+msgstr ""
+
+#: app/Admin/Admin.php:313
+msgid "Done"
+msgstr ""
+
+#: app/Admin/Admin.php:314
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: app/Admin/Admin.php:315
+msgid "enabled"
+msgstr ""
+
+#: app/Admin/Admin.php:316
+msgid "disabled"
+msgstr ""
+
+#: app/Admin/Admin.php:317
+#: app/Admin/Admin.php:494
+#: app/Admin/Admin.php:695
+#: app/Admin/Admin.php:984
+msgid "On"
+msgstr ""
+
+#: app/Admin/Admin.php:318
+#: app/Admin/Admin.php:494
+#: app/Admin/Admin.php:695
+#: app/Admin/Admin.php:711
+#: app/Admin/Admin.php:984
+msgid "Off"
+msgstr ""
+
+#: app/Admin/Admin.php:319
+msgid "You have unsaved changes"
+msgstr ""
+
+#: app/Admin/Admin.php:320
+msgid "You have unsaved changes. Leave anyway?"
+msgstr ""
+
+#: app/Admin/Admin.php:355
+msgid "Settings"
+msgstr ""
+
+#: app/Admin/Admin.php:441
+msgid "View site"
+msgstr ""
+
+#: app/Admin/Admin.php:476
+msgid "FlowRead navigation"
+msgstr ""
+
+#: app/Admin/Admin.php:486
+#: app/Admin/Admin.php:593
+#: app/Admin/Admin.php:770
+msgid "Addons"
+msgstr ""
+
+#: app/Admin/Admin.php:500
+#: app/Admin/Admin.php:871
+msgid "Support"
+msgstr ""
+
+#: app/Admin/Admin.php:505
+#: app/Admin/Admin.php:872
+msgid "Help & Guides"
+msgstr ""
+
+#. translators: %s: user display name
+#: app/Admin/Admin.php:551
+#, php-format
+msgid "Welcome back, %s"
+msgstr ""
+
+#: app/Admin/Admin.php:554
+msgid "Turn reading features on or off and fine-tune how each one looks on your site."
+msgstr ""
+
+#: app/Admin/Admin.php:564
+msgid "Active features"
+msgstr ""
+
+#: app/Admin/Admin.php:569
+msgid "Readers see these features on your site right now."
+msgstr ""
+
+#: app/Admin/Admin.php:570
+msgid "Nothing is shown to readers yet. Turn on a feature below."
+msgstr ""
+
+#: app/Admin/Admin.php:588
+msgid "Plugin version"
+msgstr ""
+
+#: app/Admin/Admin.php:594
+msgid "Switch an addon on to show it to readers, or open it to configure. Settings are kept when an addon is off."
+msgstr ""
+
+#: app/Admin/Admin.php:614
+msgid "Configure"
+msgstr ""
+
+#: app/Admin/Admin.php:626
+msgid "Getting started"
+msgstr ""
+
+#: app/Admin/Admin.php:627
+msgid "Three quick steps to a better reading experience."
+msgstr ""
+
+#: app/Admin/Admin.php:635
+msgid "Turn on a feature"
+msgstr ""
+
+#: app/Admin/Admin.php:636
+msgid "Use the switches above. Reading Progress Bar and Article Read Time are good first picks."
+msgstr ""
+
+#: app/Admin/Admin.php:642
+msgid "Choose where it appears"
+msgstr ""
+
+#: app/Admin/Admin.php:643
+msgid "Open a feature and pick the post types and positions you want."
+msgstr ""
+
+#: app/Admin/Admin.php:649
+msgid "See it live"
+msgstr ""
+
+#: app/Admin/Admin.php:652
+msgid "Open your latest post"
+msgstr ""
+
+#: app/Admin/Admin.php:665
+#: app/Admin/Admin.php:939
+msgid "Shortcodes & blocks"
+msgstr ""
+
+#: app/Admin/Admin.php:666
+msgid "Place features anywhere in your content."
+msgstr ""
+
+#: app/Admin/Admin.php:671
+msgid "Addon guides and help"
+msgstr ""
+
+#. translators: %s: feature name
+#: app/Admin/Admin.php:691
+#, php-format
+msgid "Enable %s"
+msgstr ""
+
+#: app/Admin/Admin.php:714
+msgid "Needs setup"
+msgstr ""
+
+#: app/Admin/Admin.php:717
+msgid "Active"
+msgstr ""
+
+#: app/Admin/Admin.php:738
+msgid "Addons place themselves automatically. Shortcodes and blocks will be listed here when an addon offers them."
+msgstr ""
+
+#: app/Admin/Admin.php:788
+msgid "This feature is off. You can still change and save settings. Nothing shows on your site until you switch it on."
+msgstr ""
+
+#: app/Admin/Admin.php:792
+msgid "Settings saved."
+msgstr ""
+
+#: app/Admin/Admin.php:818
+msgid "All changes saved"
+msgstr ""
+
+#: app/Admin/Admin.php:821
+msgid "Discard"
+msgstr ""
+
+#: app/Admin/Admin.php:846
+msgid "An addon is on but I don't see it on my site."
+msgstr ""
+
+#: app/Admin/Admin.php:847
+msgid "Open the addon from the Dashboard and check its \"Post types\" and \"Show on\" settings. Addons only appear on the content you select. Clear any page cache after saving."
+msgstr ""
+
+#: app/Admin/Admin.php:850
+msgid "Does turning an addon off delete its settings?"
+msgstr ""
+
+#: app/Admin/Admin.php:851
+msgid "No. Settings are kept. When an addon is off it adds no code or files to your pages."
+msgstr ""
+
+#: app/Admin/Admin.php:854
+msgid "Where did the addon pages go in the WordPress menu?"
+msgstr ""
+
+#: app/Admin/Admin.php:855
+msgid "All addons are managed from FlowRead → Dashboard so the WordPress menu stays short as new addons are added. Click \"Configure\" on any addon card, or use the sidebar inside FlowRead."
+msgstr ""
+
+#: app/Admin/Admin.php:858
+msgid "How is reading time calculated?"
+msgstr ""
+
+#: app/Admin/Admin.php:859
+msgid "FlowRead counts the words in the post content and divides by your \"Reading speed\" value, rounding up."
+msgstr ""
+
+#: app/Admin/Admin.php:862
+msgid "Can I block publishing until a post has enough words?"
+msgstr ""
+
+#: app/Admin/Admin.php:863
+msgid "Yes. In Dynamic Word Counter set a minimum and/or maximum for the editor. Editors see a warning and the counter turns red outside the range."
+msgstr ""
+
+#: app/Admin/Admin.php:873
+msgid "How to set up each addon, where to place it, and what to check when something doesn't show."
+msgstr ""
+
+#: app/Admin/Admin.php:881
+msgid "How FlowRead works"
+msgstr ""
+
+#: app/Admin/Admin.php:882
+msgid "Every reading feature is an addon you can switch on or off."
+msgstr ""
+
+#: app/Admin/Admin.php:889
+msgid "Switch an addon on"
+msgstr ""
+
+#: app/Admin/Admin.php:890
+msgid "Use the switch on its card in the Dashboard."
+msgstr ""
+
+#: app/Admin/Admin.php:894
+msgid "Configure it"
+msgstr ""
+
+#: app/Admin/Admin.php:895
+msgid "Click \"Configure\", choose where it appears and style it. The live preview updates as you go."
+msgstr ""
+
+#: app/Admin/Admin.php:899
+msgid "Save and check"
+msgstr ""
+
+#: app/Admin/Admin.php:900
+msgid "Save (or press Ctrl/Cmd + S), then open a post on your site."
+msgstr ""
+
+#: app/Admin/Admin.php:903
+msgid "Go to Dashboard"
+msgstr ""
+
+#: app/Admin/Admin.php:908
+msgid "Addon guides"
+msgstr ""
+
+#: app/Admin/Admin.php:909
+msgid "Step-by-step setup for every installed addon."
+msgstr ""
+
+#. translators: %s: addon name
+#: app/Admin/Admin.php:950
+#, php-format
+msgid "Open %s settings"
+msgstr ""
+
+#: app/Admin/Admin.php:964
+msgid "All shortcodes & blocks"
+msgstr ""
+
+#: app/Admin/Admin.php:974
+msgid "System info"
+msgstr ""
+
+#: app/Admin/Admin.php:979
+msgid "WordPress"
+msgstr ""
+
+#: app/Admin/Admin.php:980
+msgid "PHP"
+msgstr ""
+
+#: app/Admin/Admin.php:981
+msgid "Active theme"
+msgstr ""
+
+#: app/Admin/Admin.php:994
+msgid "Frequently asked questions"
+msgstr ""
+
+#: app/Admin/Admin.php:1022
+#: app/Admin/Admin.php:1092
+msgid "Unknown feature."
+msgstr ""
+
+#: app/Admin/Admin.php:1038
+#: app/Admin/Admin.php:1063
+#: app/Admin/Admin.php:1084
+msgid "You are not allowed to change these settings."
+msgstr ""
+
+#: app/Admin/UI.php:444
+#: app/Admin/UI.php:446
+msgid "Live preview"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:143
+#, js-format
+msgid "Free voice · %s · ready in this browser, no download needed."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:146
+#, js-format
+msgid "Free voice · %1$s · saved on your site; this browser loads it once (about %2$d MB)."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:148
+#, js-format
+msgid "Free voice · %1$s · first use saves it to your site and this browser (about %2$d MB, one time)."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:195
+msgid "Could not load the voice status."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:285
+msgid "Could not play the audio."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:291
+msgid "This browser cannot read text aloud."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:308
+msgid "Delete this audio? You can generate it again later."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:334
+msgid "Preparing…"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:393
+msgid "Generating…"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:403
+#, js-format
+msgid "Generating %1$d%% · about %2$s left"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:405
+#, js-format
+msgid "%d voice engines"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:419
+msgid "Saving audio securely…"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:435
+msgid "Audio generation failed."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:454
+#, js-format
+msgid "Auto — %s"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:455
+#, js-format
+msgid "Auto — %s (no studio voice)"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:473
+msgid "Audio ready"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:477
+msgid "The content changed after this audio was made. Regenerate to update it; readers hear the old audio until then."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:481
+msgid "No audio yet."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:515
+msgid "Studio voice"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:528
+msgid "Cancel"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:537
+msgid "Delete"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:540
+msgid "Save the draft first, then generate audio."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:543
+#, js-format
+msgid "%d words. The audio is made in this browser and saved encrypted on your site; it is reused until you regenerate."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:549
+#, js-format
+msgid "%s has no studio voice yet. Readers will hear this post with their own device voice — nothing to generate."
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:550
+msgid "Stop preview"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:550
+msgid "Preview device voice"
+msgstr ""
+
+#: assets/admin/js/voice-narrator-editor.js:558
+msgid "Voice Narrator settings"
+msgstr ""
+
+#: assets/admin/js/voice-studio-client.js:165
+msgid "Checking voice…"
+msgstr ""
+
+#: assets/admin/js/voice-studio-client.js:173
+#, js-format
+msgid "Saving the voice to your site (one time, about %d MB)…"
+msgstr ""
+
+#: assets/admin/js/voice-studio-client.js:191
+#, js-format
+msgid "Loading the voice from your site: %1$s of %2$s (once per browser)…"
+msgstr ""
+
+#: assets/admin/js/voice-studio-client.js:192
+#, js-format
+msgid "Downloading the voice: %1$s of %2$s (once per browser)…"
+msgstr ""
+
+#: assets/admin/js/voice-studio-client.js:196
+msgid "Downloading the voice…"
+msgstr ""
+
+#: assets/admin/js/voice-studio-client.js:200
+msgid "Loading voice…"
+msgstr ""
+
+#: assets/admin/js/voice-studio-client.js:217
+#, js-format
+msgid "Starting %d voice engines…"
+msgstr ""
+
+#: blocks/voice-narrator/index.js:40
+msgid "Player"
+msgstr ""
+
+#: blocks/voice-narrator/index.js:45
+msgid "Use site setting"
+msgstr ""
+
+#: blocks/voice-narrator/index.js:55
+msgid "Leave empty to use the site setting."
+msgstr ""
+
+#: blocks/voice-narrator/index.js:64
+msgid "Voice Narrator Player"
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block title"
+msgid "Voice Narrator Player"
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block description"
+msgid "Listen player for this post (audio generated in the Voice Narrator panel, or the reader's device voice)."
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block keyword"
+msgid "audio"
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block keyword"
+msgid "voice"
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block keyword"
+msgid "listen"
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block keyword"
+msgid "narrator"
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block keyword"
+msgid "player"
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block keyword"
+msgid "flowread"
+msgstr ""
+
+#: blocks/voice-narrator/block.json
+msgctxt "block keyword"
+msgid "text to speech"
+msgstr ""

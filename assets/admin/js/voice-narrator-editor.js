@@ -567,10 +567,15 @@
 	if ( cfg.blockEditor && wp.plugins ) {
 		var Panel = ( wp.editor && wp.editor.PluginDocumentSettingPanel ) || ( wp.editPost && wp.editPost.PluginDocumentSettingPanel );
 		if ( Panel ) {
+			// FlowRead brand icon next to the panel title.
+			var brandIcon = cfg.brandIcon
+				? el( 'img', { src: cfg.brandIcon, width: 20, height: 20, alt: '', style: { borderRadius: '5px' } } )
+				: null;
+
 			wp.plugins.registerPlugin( 'flowread-voice-narrator', {
-				icon: null,
+				icon: brandIcon,
 				render: function () {
-					return el( Panel, { name: 'flowread-voice', title: __( 'Voice Narrator', 'flowread' ), className: 'frvn-panel-wrap' }, el( VoicePanel ) );
+					return el( Panel, { name: 'flowread-voice', title: __( 'Voice Narrator', 'flowread' ), className: 'frvn-panel-wrap', icon: brandIcon }, el( VoicePanel ) );
 				}
 			} );
 		}

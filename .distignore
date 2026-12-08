@@ -12,3 +12,8 @@ tools/voice-studio/package-lock.json
 composer.json
 composer.lock
 Claude outputs
+# Release build tooling (root only; tools/voice-studio/package.json IS shipped).
+/package.json
+/package-lock.json
+/Gruntfile.js
+dist

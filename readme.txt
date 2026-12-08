@@ -42,8 +42,9 @@ Every feature has its own on/off switch on the FlowRead dashboard, a settings pa
 🎧 **Voice Narrator (free AI narration)**
 
 - Generate natural male or female narration in the post editor with free, open-source voices that run in your browser: no API key, no subscription, no per-character fees.
-- Studio voices for English, Spanish, French, German, Polish, Dutch and Portuguese. Every other language (Bengali, Hindi, Arabic and more) is read aloud by the reader's device voice.
-- The language of each post is detected automatically, or you can pick it yourself.
+- Three hand-picked English studio voices: Cori (female, UK), Kristin (female, US) and Joe (male, US).
+- Works on any host: no special server setup, no `.mjs` or `.wasm` MIME types to configure.
+- The player shows only on posts that have generated audio. Optionally, other languages can fall back to the reader's device voice.
 - Audio is generated once, stored encrypted on your own site and reused for every visitor. It plays only through short-lived signed links, with no download button.
 - Voice models are downloaded once to your server, so editors don't fetch them again on every visit.
 - A player that fits your design: Card, Minimal, Bar or Pill skin, speed control, ±10 s skip, a mini player while scrolling, and "resume where you stopped".
@@ -53,7 +54,7 @@ Every feature has its own on/off switch on the FlowRead dashboard, a settings pa
 ### Why FlowRead?
 
 1. **Keep readers engaged** – progress bars and read times set clear expectations, so visitors read further.
-2. **Reach more people** – listeners, commuters and readers with low vision can enjoy your posts as audio.
+2. **Reach more people** – listeners, commuters and readers with low vision can enjoy your English posts as audio.
 3. **Consistent content length** – editors see exactly where they stand against your word limits.
 4. **Free where others charge** – voice narration runs on open-source voices, not a paid API.
 5. **Lightweight** – each feature loads its files only on the pages where it is switched on.
@@ -83,8 +84,11 @@ No. Each feature loads its scripts and styles only where it is switched on and c
 = Is the Voice Narrator really free? =
 Yes. The voices are open-source Piper models that run inside the editor's browser. There is no API key, no account and no usage fee. The audio file is saved on your own site.
 
-= Which languages can the Voice Narrator read? =
-Studio-quality voices are available for English, Spanish, French, German, Polish, Dutch and Portuguese. For any other language, the player uses the voice built into the reader's device or browser.
+= Which voices and languages are included? =
+Three English studio voices: Cori, Kristin and Joe. Posts in other languages can use the reader's device voice if you turn on that fallback in the Voice Narrator settings (off by default).
+
+= Do I need to configure my server for the Voice Narrator? =
+No. All files the voice engine needs are loaded in a way that works whatever MIME types your server or CDN sends.
 
 = Can visitors download the audio? =
 The player has no download button, and the audio is stored encrypted and served only through short-lived signed links.
@@ -115,18 +119,16 @@ Downloaded voice models are always removed. Generated narration audio is kept by
 
 == Screenshots ==
 
-1. FlowRead dashboard: every feature with its own on/off switch.
-2. Reading Progress Bar settings with live preview.
-3. Article Read Time settings with live preview.
-4. Dynamic Word Counter: post editor, post content and frontend field settings.
-5. Voice Narrator: generating narration in the post editor.
-6. Voice Narrator player skins on the frontend.
+1. FlowRead dashboard: every feature with its own on/off switch, active features and audio narration count at a glance.
+2. Reading Progress Bar: position, content types, solid or gradient style, thickness and colours, with live preview.
+3. Article Read Time: post and page types, position, reading speed and text, with live preview.
+4. Dynamic Word Counter: post types, word count column and min/max word limits, with a live counter to test.
+5. Voice Narrator: where the player appears, the no-audio behaviour and the free studio voices, with a live player preview.
 
 == Changelog ==
 
 = 1.1.0 =
-* New: Voice Narrator – free AI narration with open-source Piper voices that run in the editor's browser (no API key). Studio voices for 7 languages, device-voice fallback for all others, automatic language detection.
-* New: Narration audio is stored encrypted on your site and played only through short-lived signed links.
+* New: Voice Narrator – free AI narration with open-source Piper voices that run in the editor's browser (no API key). Three English studio voices (Cori, Kristin, Joe) and an optional device-voice fallback.* New: Narration audio is stored encrypted on your site and played only through short-lived signed links.
 * New: Voice library – voice models are downloaded once to your server; generation runs in parallel for faster results.
 * New: Voice Narrator player with Card, Minimal, Bar and Pill skins, speed control, ±10 s skip, mini player, resume playback, a "Voice Narrator Player" block and the `[flowread_voice_player]` shortcode.
 * New: "Listen" column in the posts list.
